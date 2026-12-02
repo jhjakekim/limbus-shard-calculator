@@ -61,6 +61,11 @@ for index, saved_entry in enumerate(st.session_state.target_entries):
     saved_entry.setdefault("대상 수감자", SINNERS[0])
     saved_entry.setdefault("정가 종류", "3성 인격")
 
+if "next_target_id" not in st.session_state:
+    st.session_state.next_target_id = max(
+        (entry["id"] for entry in st.session_state.target_entries), default=0
+    ) + 1
+
 target_rows = []
 for idx, entry in enumerate(st.session_state.target_entries):
     with st.container(border=True):
@@ -93,7 +98,8 @@ for idx, entry in enumerate(st.session_state.target_entries):
         })
 
 if st.button("＋ 정가 목표 추가", type="primary", key="add_target"):
-    next_id = max((entry["id"] for entry in st.session_state.target_entries), default=0) + 1
+    next_id = st.session_state.next_target_id
+    st.session_state.next_target_id += 1
     st.session_state.target_entries.append({
         "id": next_id, "목표 이름": "", "대상 수감자": SINNERS[0], "정가 종류": "3성 인격"
     })
