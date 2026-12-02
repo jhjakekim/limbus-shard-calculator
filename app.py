@@ -240,7 +240,7 @@ for week_date in thursday_dates:
         xp = c2.selectbox("1회당 추가 XP", [225, 230, 235, 250], key=f"bonus_xp_{_bonus_key}")
         bonus_entries.append({"사용일": week_date, "횟수": 3, "XP": int(xp)})
 
-bonus_xp = sum(entry["횟수"] * entry["XP"] for entry in bonus_entries)
+bonus_xp = sum(entry["XP"] for entry in bonus_entries)
 weekly_bonus_uses = len(thursday_dates) * 3
 
 target_cost_total = sum(row["필요 파편"] for row in target_rows)
