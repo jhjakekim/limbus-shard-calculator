@@ -44,14 +44,38 @@ with st.expander("계산 기준 및 주의사항", expanded=False):
     )
 
 st.header("1. 정가 목표")
-c1, c2, c3 = st.columns(3)
-with c1:
-    target_name = st.text_input("목표 인격 / E.G.O 이름", placeholder="예: 목표 이름 입력")
-with c2:
-    target_sinner = st.selectbox("대상 수감자", SINNERS)
-with c3:
-    target_type = st.selectbox("정가 종류", ["2성 인격", "3성 인격", "E.G.O"])
-target_cost = 150 if target_type == "2성 인격" else 400
+st.caption("표에 행을 추가해 여러 인격/E.G.O를 동시에 목표로 설정할 수 있습니다. 같은 수감자의 파편은 해당 수감자의 목표들끼리 공유합니다.")
+if "target_entries" not in st.session_state:
+    st.session_state.target_entries = pd.DataFrame([
+        {"목표 이름": "", "대상 수감자": SINNERS[0], "정가 종류": "3성 인격"}
+    ])
+target_df = st.data_editor(
+    st.session_state.target_entries,
+    num_rows="dynamic",
+    use_container_width=True,
+    column_config={
+        "목표 이름": st.column_config.TextColumn("목표 인격 / E.G.O", help="목표 이름을 입력하세요."),
+        "대상 수감자": st.column_config.SelectboxColumn("대상 수감자", options=SINNERS, required=True),
+        "정가 종류": st.column_config.SelectboxColumn("정가 종류", options=["2성 인격", "3성 인격", "E.G.O"], required=True),
+    },
+    key="target_editor",
+)
+st.session_state.target_entries = target_df
+target_rows = []
+for _, row in target_df.iterrows():
+    sinner = row.get("대상 수감자")
+    kind = row.get("정가 종류")
+    if sinner in SINNERS and kind in ["2성 인격", "3성 인격", "E.G.O"]:
+        cost = 150 if kind == "2성 인격" else 400
+        target_rows.append({
+            "목표": str(row.get("목표 이름", "") or "").strip() or "(이름 미입력)",
+            "수감자": sinner,
+            "종류": kind,
+            "필요 파편": cost,
+        })
+if not target_rows:
+    st.warning("계산할 목표를 한 개 이상 추가해 주세요.")
+    st.stop()
 
 st.header("2. 현재 보유량")
 st.caption("대상 수감자의 파편만 정가 계산에 반영합니다. 다른 자원은 보관량 추적용입니다.")
@@ -106,8 +130,11 @@ if end_date < start_date:
     st.error("목표 종료일은 시작일보다 빠를 수 없습니다.")
     st.stop()
 
-owned_target_shards = int(shards[target_sinner])
-shortage = max(0, target_cost - owned_target_shards - int(selectable_boxes * EXPECTED_SHARDS_PER_SELECTABLE_BOX))
+target_cost_total = sum(row["필요 파편"] for row in target_rows)
+target_sinners = sorted({row["수감자"] for row in target_rows}, key=SINNERS.index)
+owned_target_shards = sum(int(shards[sinner]) for sinner in target_sinners)
+shortage_before_boxes = max(0, target_cost_total - owned_target_shards)
+shortage = max(0, shortage_before_boxes - int(selectable_boxes * EXPECTED_SHARDS_PER_SELECTABLE_BOX))
 bonus_entries = weekly_df.to_dict("records")
 bonus_xp = count_bonus_xp(bonus_entries, start_date, end_date)
 
@@ -124,10 +151,9 @@ daily_average = runs_with_bonus / span_days
 result = simulate(data, int(current_level), int(current_level_xp), runs_with_bonus, bonus_xp, paid_pass)
 
 st.header("4. 계산 결과")
-if target_name.strip():
-    st.markdown(f"**목표:** {target_name.strip()} · {target_sinner} · {target_type}")
-else:
-    st.markdown(f"**목표:** {target_sinner} · {target_type}")
+st.subheader("목표 목록")
+st.dataframe(pd.DataFrame(target_rows), use_container_width=True, hide_index=True)
+st.caption("동일 수감자를 여러 번 목표로 지정해도 현재 보유 파편은 해당 수감자 기준으로 한 번만 합산합니다.")
 
 r1, r2, r3 = st.columns(3)
 r1.metric("정가까지 부족한 파편", f"{shortage:,.0f}개", help="선택 상자는 평균 2파편으로 환산")
