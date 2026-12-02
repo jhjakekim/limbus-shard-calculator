@@ -95,6 +95,17 @@ SINNERS = [
     "히스클리프", "이스마엘", "로쟈", "싱클레어", "오티스", "그레고르",
 ]
 
+# 로그인 후 불러온 값이 위젯 기본값에 덮이지 않도록 먼저 상태를 준비합니다.
+_DEFAULT_WIDGET_STATE = {
+    "selectable_boxes": 0, "general_boxes": 0, "thread": 0, "common_shards": 0,
+    "current_level": 120, "current_level_xp": 0, "paid_pass": False,
+    "start_date": date.today(), "end_date": date.today() + timedelta(days=30),
+}
+for _default_key, _default_value in _DEFAULT_WIDGET_STATE.items():
+    st.session_state.setdefault(_default_key, _default_value)
+for _sinner in SINNERS:
+    st.session_state.setdefault(f"shard_{_sinner}", 0)
+
 @st.cache_data
 def load_data():
     with DATA_PATH.open("r", encoding="utf-8") as f:
@@ -129,6 +140,9 @@ for index, saved_entry in enumerate(st.session_state.target_entries):
     saved_entry.setdefault("목표 이름", "")
     saved_entry.setdefault("대상 수감자", SINNERS[0])
     saved_entry.setdefault("정가 종류", "3성 인격")
+    st.session_state.setdefault(f"target_name_{saved_entry['id']}", saved_entry["목표 이름"])
+    st.session_state.setdefault(f"target_sinner_{saved_entry['id']}", saved_entry["대상 수감자"])
+    st.session_state.setdefault(f"target_kind_{saved_entry['id']}", saved_entry["정가 종류"])
 
 if "next_target_id" not in st.session_state:
     st.session_state.next_target_id = max(
@@ -145,19 +159,15 @@ for idx, entry in enumerate(st.session_state.target_entries):
             st.rerun()
         c1, c2, c3 = st.columns([2, 1, 1])
         entry["목표 이름"] = c1.text_input(
-            "목표 인격 / E.G.O 이름", value=entry.get("목표 이름", ""),
+            "목표 인격 / E.G.O 이름",
             key=f"target_name_{entry['id']}", placeholder="예: 이름 입력"
         )
         entry["대상 수감자"] = c2.selectbox(
-            "대상 수감자", SINNERS,
-            index=SINNERS.index(entry.get("대상 수감자", SINNERS[0])),
-            key=f"target_sinner_{entry['id']}"
+            "대상 수감자", SINNERS, key=f"target_sinner_{entry['id']}"
         )
         kinds = ["2성 인격", "3성 인격", "E.G.O"]
-        current_kind = entry.get("정가 종류", "3성 인격")
         entry["정가 종류"] = c3.selectbox(
-            "정가 종류", kinds, index=kinds.index(current_kind),
-            key=f"target_kind_{entry['id']}"
+            "정가 종류", kinds, key=f"target_kind_{entry['id']}"
         )
         target_rows.append({
             "목표": entry["목표 이름"].strip() or f"목표 {idx + 1}",
@@ -188,28 +198,28 @@ with st.expander("수감자별 보유 파편 입력", expanded=True):
             shards[sinner] = st.number_input(f"{sinner} 파편", min_value=0, step=1, value=0, key=f"shard_{sinner}")
 inventory_cols = st.columns(4)
 with inventory_cols[0]:
-    selectable_boxes = st.number_input("자아 파편 선택 상자", min_value=0, step=1, value=0, key="selectable_boxes")
+    selectable_boxes = st.number_input("자아 파편 선택 상자", min_value=0, step=1, key="selectable_boxes")
 with inventory_cols[1]:
-    general_boxes = st.number_input("일반 자아 파편 상자", min_value=0, step=1, value=0, key="general_boxes")
+    general_boxes = st.number_input("일반 자아 파편 상자", min_value=0, step=1, key="general_boxes")
 with inventory_cols[2]:
-    thread = st.number_input("끈 보유량", min_value=0, step=1, value=0, key="thread")
+    thread = st.number_input("끈 보유량", min_value=0, step=1, key="thread")
 with inventory_cols[3]:
-    common_shards = st.number_input("공용 파편 보유량", min_value=0, step=1, value=0, key="common_shards")
+    common_shards = st.number_input("공용 파편 보유량", min_value=0, step=1, key="common_shards")
 
 st.header("3. 패스 및 기간 설정")
 p1, p2, p3 = st.columns(3)
 with p1:
-    current_level = st.number_input("현재 패스 레벨", min_value=1, max_value=10000, value=120, step=1, key="current_level")
+    current_level = st.number_input("현재 패스 레벨", min_value=1, max_value=10000, step=1, key="current_level")
 with p2:
-    current_level_xp = st.number_input("현재 레벨에서 쌓인 XP", min_value=0, max_value=9, value=0, step=1, key="current_level_xp")
+    current_level_xp = st.number_input("현재 레벨에서 쌓인 XP", min_value=0, max_value=9, step=1, key="current_level_xp")
 with p3:
-    paid_pass = st.checkbox("유료 패스 보유", value=False, key="paid_pass")
+    paid_pass = st.checkbox("유료 패스 보유", key="paid_pass")
 
 d1, d2 = st.columns(2)
 with d1:
-    start_date = st.date_input("계산 시작일", value=date.today(), key="start_date")
+    start_date = st.date_input("계산 시작일", key="start_date")
 with d2:
-    end_date = st.date_input("목표 종료일", value=date.today() + timedelta(days=30), key="end_date")
+    end_date = st.date_input("목표 종료일", key="end_date")
 
 st.subheader("주차별 추가 보상 사용 계획")
 st.caption("시작일부터 종료일까지 포함되는 모든 목요일에 추가 보상을 사용하는 것으로 기본 설정합니다. 사용하지 않을 목요일은 체크를 해제하세요.")
@@ -227,15 +237,12 @@ for week_date in thursday_dates:
         c1.write(f"목요일 · {week_date:%Y-%m-%d}")
         _bonus_key = week_date.isoformat()
         _saved_bonus = st.session_state.get("cloud_bonus_settings", {}).get(_bonus_key, {})
-        enabled = c2.checkbox(
-            "사용", value=bool(_saved_bonus.get("enabled", True)),
-            key=f"bonus_enabled_{_bonus_key}"
+        st.session_state.setdefault(
+            f"bonus_enabled_{_bonus_key}", bool(_saved_bonus.get("enabled", True))
         )
-        xp = c3.selectbox(
-            "추가 XP", [225, 230, 235, 250],
-            index=[225, 230, 235, 250].index(_saved_bonus.get("xp", 225)),
-            key=f"bonus_xp_{_bonus_key}"
-        )
+        st.session_state.setdefault(f"bonus_xp_{_bonus_key}", int(_saved_bonus.get("xp", 225)))
+        enabled = c2.checkbox("사용", key=f"bonus_enabled_{_bonus_key}")
+        xp = c3.selectbox("추가 XP", [225, 230, 235, 250], key=f"bonus_xp_{_bonus_key}")
         if enabled:
             bonus_entries.append({"사용일": week_date, "XP": xp})
 
