@@ -1,0 +1,616 @@
+{
+  "season": 8,
+  "source_file": "시즌8_레벨별_보상표_1-120(1).xlsx",
+  "source_note": "사용자 제공 엑셀의 레벨별 보상 시트에서 추출. 안내 시트의 주의사항에 따라 일부 문구는 원본 스크린샷 대조가 필요함.",
+  "levels_1_to_120": [
+    {
+      "level": "1레벨",
+      "free_reward": "시즌 8 시작 기념 배너",
+      "paid_pass_reward": "인격 학습 티켓 III ×3"
+    },
+    {
+      "level": "2레벨",
+      "free_reward": "끈 ×3",
+      "paid_pass_reward": "엔케팔린 모듈 ×2\n끈 ×3"
+    },
+    {
+      "level": "3레벨",
+      "free_reward": "자아 파편 상자 ×2",
+      "paid_pass_reward": "무료 광기 ×100"
+    },
+    {
+      "level": "4레벨",
+      "free_reward": "인격 학습 티켓 III ×3",
+      "paid_pass_reward": "끈 ×3\n인격 학습 티켓 III ×3"
+    },
+    {
+      "level": "5레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "자아 파편 상자 ×2"
+    },
+    {
+      "level": "6레벨",
+      "free_reward": "인격 학습 티켓 III ×4",
+      "paid_pass_reward": "인격 학습 티켓 III ×3\n자아 파편 상자 ×2"
+    },
+    {
+      "level": "7레벨",
+      "free_reward": "끈 ×3",
+      "paid_pass_reward": "엔케팔린 모듈 ×2"
+    },
+    {
+      "level": "8레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "인격 학습 티켓 III ×3\n끈 ×3"
+    },
+    {
+      "level": "9레벨",
+      "free_reward": "인격 학습 티켓 III ×4",
+      "paid_pass_reward": "끈 ×3"
+    },
+    {
+      "level": "10레벨",
+      "free_reward": "엔케팔린 박스 ×1",
+      "paid_pass_reward": "자아 파편 상자 ×2\n인격 학습 티켓 III ×3"
+    },
+    {
+      "level": "11레벨",
+      "free_reward": "인격 학습 티켓 III ×4",
+      "paid_pass_reward": "인격 학습 티켓 III ×3"
+    },
+    {
+      "level": "12레벨",
+      "free_reward": "끈 ×3",
+      "paid_pass_reward": "엔케팔린 모듈 ×2\n끈 ×3"
+    },
+    {
+      "level": "13레벨",
+      "free_reward": "자아 파편 상자 ×2",
+      "paid_pass_reward": "무료 광기 ×100"
+    },
+    {
+      "level": "14레벨",
+      "free_reward": "인격 학습 티켓 III ×4",
+      "paid_pass_reward": "끈 ×3\n인격 학습 티켓 III ×3"
+    },
+    {
+      "level": "15레벨",
+      "free_reward": "무료 광기 ×150",
+      "paid_pass_reward": "자아 파편 상자 ×2"
+    },
+    {
+      "level": "16레벨",
+      "free_reward": "인격 학습 티켓 III ×5",
+      "paid_pass_reward": "인격 학습 티켓 III ×3\n자아 파편 상자 ×3"
+    },
+    {
+      "level": "17레벨",
+      "free_reward": "끈 ×4",
+      "paid_pass_reward": "엔케팔린 모듈 ×2"
+    },
+    {
+      "level": "18레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "인격 학습 티켓 III ×3\n끈 ×3"
+    },
+    {
+      "level": "19레벨",
+      "free_reward": "인격 학습 티켓 III ×5",
+      "paid_pass_reward": "끈 ×3"
+    },
+    {
+      "level": "20레벨",
+      "free_reward": "엔케팔린 박스 ×1",
+      "paid_pass_reward": "인격 특수 강화 티켓 VI ×1\n시지프 백화점 안내방송 아나운서"
+    },
+    {
+      "level": "21레벨",
+      "free_reward": "인격 학습 티켓 III ×5",
+      "paid_pass_reward": "인격 학습 티켓 IV ×1"
+    },
+    {
+      "level": "22레벨",
+      "free_reward": "끈 ×4",
+      "paid_pass_reward": "엔케팔린 모듈 ×2\n끈 ×3"
+    },
+    {
+      "level": "23레벨",
+      "free_reward": "자아 파편 상자 ×2",
+      "paid_pass_reward": "무료 광기 ×100"
+    },
+    {
+      "level": "24레벨",
+      "free_reward": "인격 학습 티켓 III ×5",
+      "paid_pass_reward": "끈 ×3\n인격 학습 티켓 IV ×1"
+    },
+    {
+      "level": "25레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "자아 파편 상자 ×3"
+    },
+    {
+      "level": "26레벨",
+      "free_reward": "인격 학습 티켓 III ×5",
+      "paid_pass_reward": "인격 학습 티켓 IV ×1\n자아 파편 상자 ×3"
+    },
+    {
+      "level": "27레벨",
+      "free_reward": "끈 ×4",
+      "paid_pass_reward": "엔케팔린 모듈 ×2"
+    },
+    {
+      "level": "28레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "인격 학습 티켓 IV ×1\n끈 ×5"
+    },
+    {
+      "level": "29레벨",
+      "free_reward": "인격 학습 티켓 III ×6",
+      "paid_pass_reward": "끈 ×5"
+    },
+    {
+      "level": "30레벨",
+      "free_reward": "거절선포 홍루",
+      "paid_pass_reward": "자아 파편 상자 ×3\n인격 학습 티켓 IV ×2"
+    },
+    {
+      "level": "31레벨",
+      "free_reward": "인격 학습 티켓 IV ×2",
+      "paid_pass_reward": "인격 학습 티켓 IV ×2"
+    },
+    {
+      "level": "32레벨",
+      "free_reward": "끈 ×4",
+      "paid_pass_reward": "엔케팔린 모듈 ×2\n끈 ×5"
+    },
+    {
+      "level": "33레벨",
+      "free_reward": "자아 파편 상자 ×3",
+      "paid_pass_reward": "무료 광기 ×100"
+    },
+    {
+      "level": "34레벨",
+      "free_reward": "인격 학습 티켓 IV ×2",
+      "paid_pass_reward": "끈 ×5\n인격 학습 티켓 IV ×2"
+    },
+    {
+      "level": "35레벨",
+      "free_reward": "무료 광기 ×200",
+      "paid_pass_reward": "자아 파편 상자 ×3"
+    },
+    {
+      "level": "36레벨",
+      "free_reward": "인격 학습 티켓 IV ×2",
+      "paid_pass_reward": "인격 학습 티켓 IV ×4\n자아 파편 상자 ×3"
+    },
+    {
+      "level": "37레벨",
+      "free_reward": "끈 ×5",
+      "paid_pass_reward": "엔케팔린 모듈 ×2"
+    },
+    {
+      "level": "38레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "무료 광기 ×100\n끈 ×5"
+    },
+    {
+      "level": "39레벨",
+      "free_reward": "인격 학습 티켓 IV ×2",
+      "paid_pass_reward": "끈 ×4"
+    },
+    {
+      "level": "40레벨",
+      "free_reward": "엔케팔린 박스 ×2",
+      "paid_pass_reward": "거울촉각 로쟈\n인격 학습 티켓 IV ×5"
+    },
+    {
+      "level": "41레벨",
+      "free_reward": "인격 학습 티켓 IV ×3",
+      "paid_pass_reward": "동기화·환상 해석 전용 파편 (공용) ×10"
+    },
+    {
+      "level": "42레벨",
+      "free_reward": "끈 ×5",
+      "paid_pass_reward": "엔케팔린 모듈 ×2\n끈 ×5"
+    },
+    {
+      "level": "43레벨",
+      "free_reward": "자아 파편 상자 ×3",
+      "paid_pass_reward": "무료 광기 ×100"
+    },
+    {
+      "level": "44레벨",
+      "free_reward": "인격 학습 티켓 IV ×3",
+      "paid_pass_reward": "끈 ×5\n동기화·환상 해석 전용 파편 (공용) ×10"
+    },
+    {
+      "level": "45레벨",
+      "free_reward": "무료 광기 ×300",
+      "paid_pass_reward": "자아 파편 상자 ×3"
+    },
+    {
+      "level": "46레벨",
+      "free_reward": "인격 학습 티켓 IV ×3",
+      "paid_pass_reward": "동기화·환상 해석 전용 파편 (공용) ×10\n자아 파편 상자 ×3"
+    },
+    {
+      "level": "47레벨",
+      "free_reward": "끈 ×5",
+      "paid_pass_reward": "엔케팔린 모듈 ×2"
+    },
+    {
+      "level": "48레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "무료 광기 ×100\n끈 ×5"
+    },
+    {
+      "level": "49레벨",
+      "free_reward": "인격 학습 티켓 IV ×3",
+      "paid_pass_reward": "끈 ×5"
+    },
+    {
+      "level": "50레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "무료 광기 ×100\n동기화·환상 해석 전용 파편 (공용) ×10"
+    },
+    {
+      "level": "51레벨",
+      "free_reward": "인격 학습 티켓 IV ×3",
+      "paid_pass_reward": "동기화·환상 해석 전용 파편 (공용) ×20"
+    },
+    {
+      "level": "52레벨",
+      "free_reward": "끈 ×5",
+      "paid_pass_reward": "엔케팔린 모듈 ×2\n끈 ×5"
+    },
+    {
+      "level": "53레벨",
+      "free_reward": "자아 파편 상자 ×3",
+      "paid_pass_reward": "무료 광기 ×100"
+    },
+    {
+      "level": "54레벨",
+      "free_reward": "인격 학습 티켓 IV ×4",
+      "paid_pass_reward": "끈 ×5\n동기화·환상 해석 전용 파편 (공용) ×20"
+    },
+    {
+      "level": "55레벨",
+      "free_reward": "도약 모듈 - 인격 동기화 ×1",
+      "paid_pass_reward": "무료 광기 ×100"
+    },
+    {
+      "level": "56레벨",
+      "free_reward": "인격 학습 티켓 IV ×5",
+      "paid_pass_reward": "동기화·환상 해석 전용 파편 (공용) ×30\n자아 파편 상자 ×3"
+    },
+    {
+      "level": "57레벨",
+      "free_reward": "끈 ×5",
+      "paid_pass_reward": "엔케팔린 모듈 ×2"
+    },
+    {
+      "level": "58레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "무료 광기 ×100\n끈 ×5"
+    },
+    {
+      "level": "59레벨",
+      "free_reward": "인격 학습 티켓 IV ×8",
+      "paid_pass_reward": "끈 ×5"
+    },
+    {
+      "level": "60레벨",
+      "free_reward": "엔케팔린 박스 ×2",
+      "paid_pass_reward": "무료 광기 ×200\n동기화·환상 해석 전용 파편 (공용) ×40"
+    },
+    {
+      "level": "61레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "끈 ×5"
+    },
+    {
+      "level": "62레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "자아 파편 상자 ×5\n끈 ×5"
+    },
+    {
+      "level": "63레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "64레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "엔케팔린 모듈 ×3\n자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "65레벨",
+      "free_reward": "추출 티켓 ×2",
+      "paid_pass_reward": "자아 파편 상자 ×5"
+    },
+    {
+      "level": "66레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5\n끈 ×5"
+    },
+    {
+      "level": "67레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "끈 ×5"
+    },
+    {
+      "level": "68레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "자아 파편 상자 ×5\n자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "69레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "70레벨",
+      "free_reward": "티켓 꾸미기 - N사 광장",
+      "paid_pass_reward": "도약 모듈 - 인격 동기화 ×1\n추출 티켓 ×5"
+    },
+    {
+      "level": "71레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "자아 파편 상자 ×5"
+    },
+    {
+      "level": "72레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5\n끈 ×5"
+    },
+    {
+      "level": "73레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "끈 ×5"
+    },
+    {
+      "level": "74레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "자아 파편 상자 ×5\n자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "75레벨",
+      "free_reward": "추출 티켓 ×2",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "76레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "엔케팔린 모듈 ×3\n끈 ×5"
+    },
+    {
+      "level": "77레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "자아 파편 상자 ×5"
+    },
+    {
+      "level": "78레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5\n끈 ×5"
+    },
+    {
+      "level": "79레벨",
+      "free_reward": "자아 파편 선택 상자 ×10",
+      "paid_pass_reward": "끈 ×5"
+    },
+    {
+      "level": "80레벨",
+      "free_reward": "구멍 파우스트",
+      "paid_pass_reward": "잔느 아나운서\n추출 티켓 ×1"
+    },
+    {
+      "level": "81레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "82레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "끈 ×5\n자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "83레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 상자 ×5\n자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "84레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5\n끈 ×5"
+    },
+    {
+      "level": "85레벨",
+      "free_reward": "추출 티켓 ×2",
+      "paid_pass_reward": "엔케팔린 박스 ×1"
+    },
+    {
+      "level": "86레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "자아 파편 상자 ×5\n자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "87레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "88레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "끈 ×5\n자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "89레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 상자 ×5"
+    },
+    {
+      "level": "90레벨",
+      "free_reward": "추출 티켓 ×3",
+      "paid_pass_reward": "티켓 꾸미기 - 자살 자판기\n추출 티켓 ×5"
+    },
+    {
+      "level": "91레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "끈 ×10"
+    },
+    {
+      "level": "92레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "자아 파편 상자 ×5\n끈 ×5"
+    },
+    {
+      "level": "93레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "94레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "엔케팔린 박스 ×2\n자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "95레벨",
+      "free_reward": "추출 티켓 ×2",
+      "paid_pass_reward": "자아 파편 상자 ×5"
+    },
+    {
+      "level": "96레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5\n끈 ×5"
+    },
+    {
+      "level": "97레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "끈 ×10"
+    },
+    {
+      "level": "98레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "자아 파편 상자 ×5\n자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "99레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 선택 상자 ×5"
+    },
+    {
+      "level": "100레벨",
+      "free_reward": "엔케팔린 박스 ×3",
+      "paid_pass_reward": "시즌 8 - 3성 인격 출현 추출 티켓 ×1\n추출 티켓 ×2"
+    },
+    {
+      "level": "101레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 상자 ×5"
+    },
+    {
+      "level": "102레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "자아 파편 선택 상자 ×15\n끈 ×10"
+    },
+    {
+      "level": "103레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "끈 ×10"
+    },
+    {
+      "level": "104레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "자아 파편 상자 ×5\n자아 파편 선택 상자 ×10"
+    },
+    {
+      "level": "105레벨",
+      "free_reward": "추출 티켓 ×2",
+      "paid_pass_reward": "자아 파편 선택 상자 ×10"
+    },
+    {
+      "level": "106레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "엔케팔린 박스 ×3\n자아 파편 선택 상자 ×10"
+    },
+    {
+      "level": "107레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 상자 ×5"
+    },
+    {
+      "level": "108레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "자아 파편 선택 상자 ×10\n끈 ×5"
+    },
+    {
+      "level": "109레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "끈 ×10"
+    },
+    {
+      "level": "110레벨",
+      "free_reward": "티켓 꾸미기 - 시지프 백화점",
+      "paid_pass_reward": "추출 티켓 ×2\n자아 파편 선택 상자 ×10"
+    },
+    {
+      "level": "111레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 선택 상자 ×10"
+    },
+    {
+      "level": "112레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "끈 ×10\n자아 파편 선택 상자 ×10"
+    },
+    {
+      "level": "113레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 상자 ×5"
+    },
+    {
+      "level": "114레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "자아 파편 선택 상자 ×10\n끈 ×5"
+    },
+    {
+      "level": "115레벨",
+      "free_reward": "추출 티켓 ×2",
+      "paid_pass_reward": "엔케팔린 박스 ×5"
+    },
+    {
+      "level": "116레벨",
+      "free_reward": "엔케팔린 모듈 ×2",
+      "paid_pass_reward": "자아 파편 상자 ×5\n끈 ×5"
+    },
+    {
+      "level": "117레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 선택 상자 ×10"
+    },
+    {
+      "level": "118레벨",
+      "free_reward": "자아 파편 상자 ×5",
+      "paid_pass_reward": "끈 ×10\n자아 파편 선택 상자 ×10"
+    },
+    {
+      "level": "119레벨",
+      "free_reward": "자아 파편 선택 상자 ×15",
+      "paid_pass_reward": "자아 파편 상자 ×5"
+    },
+    {
+      "level": "120레벨",
+      "free_reward": "뫼르소 아나운서",
+      "paid_pass_reward": "구멍 뫼르소\n시즌 8 완료 기념 배너"
+    }
+  ],
+  "repeat_reward_after_level_120": {
+    "level": "121레벨~",
+    "free_reward": "자아 파편 선택 상자 ×1",
+    "paid_pass_reward": "자아 파편 선택 상자 ×2"
+  },
+  "selectable_shard_box_totals_levels_1_to_120": {
+    "free_track": 380,
+    "paid_pass_track": 220
+  }
+}
