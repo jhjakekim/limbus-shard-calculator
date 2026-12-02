@@ -121,7 +121,7 @@ with st.expander("계산 기준 및 주의사항", expanded=False):
         "- 패스 레벨 1단계당 10XP로 계산합니다.\n"
         "- 선택 자아 파편 상자는 1~3개가 동일 확률이라는 가정으로 평균 2파편을 적용합니다.\n"
         "- 일반 자아 파편 상자, 끈, 공용 파편은 정가 계산에 포함하지 않습니다.\n"
-        "- 주간 추가 보상은 기간 내 매주 목요일 사용을 기본으로 하며, 각 주차의 XP를 선택할 수 있습니다. 해당 보상에 쓰는 모듈은 별도 규칙이 확정되지 않아 모듈 합계에서 제외합니다.\n"
+        "- 주간 추가 보상은 사용 1회당 모듈 6개를 소모하며, 사용 횟수만큼 모듈 합계에 포함합니다.\n"
         "- 시즌 8 레벨 1~120 보상표를 사용하며, 121레벨 이후 반복 보상 규칙을 적용합니다."
     )
 
@@ -262,7 +262,8 @@ runs_with_bonus = required_runs(
     int(selectable_boxes), target_cost_total, bonus_xp, paid_pass
 )
 span_days = (end_date - start_date).days + 1
-daily_plan = daily_run_plan(runs_with_bonus, start_date, end_date)
+weekly_bonus_uses = len(bonus_entries)
+daily_plan = daily_run_plan(runs_with_bonus, start_date, end_date, weekly_bonus_uses)
 daily_average = daily_plan["exact_daily_runs"]
 result = simulate(data, int(current_level), int(current_level_xp), runs_with_bonus, bonus_xp, paid_pass)
 
@@ -279,8 +280,11 @@ r3.metric("주간 보상 포함 필요 판수", f"{runs_with_bonus:,}판", delta
 r4, r5, r6 = st.columns(3)
 r4.metric("하루 평균 필요 판수", f"{daily_plan['daily_runs']}판", help=f"정확한 평균: {daily_average:.2f}판")
 r4.caption(f"소수 계산값: ({daily_average:.2f}판/일)")
-r5.metric("거울 던전 모듈", f"{daily_plan['modules']:,}개")
-r5.caption(f"하루 {daily_plan['daily_runs']}판 × {span_days}일 × 5모듈")
+r5.metric("총 모듈 소모량", f"{daily_plan['modules']:,}개")
+r5.caption(
+    f"던전 {daily_plan['mirror_dungeon_modules']:,}개 "
+    f"+ 주간 추가 보상 {weekly_bonus_uses}회 × 6 = {daily_plan['weekly_bonus_modules']:,}개"
+)
 r6.metric("기간 내 추가 XP", f"{bonus_xp:,} XP")
 
 st.subheader("예상 패스 보상")
@@ -299,7 +303,7 @@ with st.expander("보유 자원 확인"):
         "공용 파편(추적만)": int(common_shards),
     })
 
-st.info("이 결과는 선택 상자 평균값을 이용한 기대값이며, 실제 상자 개봉 결과와 다를 수 있습니다. 주간 추가 보상 사용에 필요한 모듈은 현재 합계에 포함하지 않았습니다.")
+st.info("이 결과는 선택 상자 평균값을 이용한 기대값이며, 실제 상자 개봉 결과와 다를 수 있습니다.")
 
 # Google 계정별 자동 저장
 _widget_keys = [
