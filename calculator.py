@@ -117,8 +117,13 @@ def thursdays_between(start: date, end: date) -> list[date]:
     return result
 
 
-def daily_run_plan(total_required_runs: int, start: date, end: date) -> dict[str, int | float]:
-    """Round the average daily runs up and calculate the resulting practical plan."""
+def daily_run_plan(
+    total_required_runs: int,
+    start: date,
+    end: date,
+    weekly_bonus_uses: int = 0,
+) -> dict[str, int | float]:
+    """Round average daily runs up; include 6 modules for each weekly bonus use."""
     if end < start:
         raise ValueError("종료일은 시작일보다 빠를 수 없습니다.")
     days = (end - start).days + 1
@@ -130,5 +135,7 @@ def daily_run_plan(total_required_runs: int, start: date, end: date) -> dict[str
         "exact_daily_runs": exact_daily,
         "daily_runs": daily_runs,
         "planned_total_runs": planned_total_runs,
-        "modules": planned_total_runs * MODULES_PER_RUN,
+        "mirror_dungeon_modules": planned_total_runs * MODULES_PER_RUN,
+        "weekly_bonus_modules": weekly_bonus_uses * 6,
+        "modules": planned_total_runs * MODULES_PER_RUN + weekly_bonus_uses * 6,
     }
