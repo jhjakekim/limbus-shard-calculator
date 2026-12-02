@@ -140,11 +140,11 @@ bonus_xp = count_bonus_xp(bonus_entries, start_date, end_date)
 
 runs_no_bonus = required_runs(
     data, int(current_level), int(current_level_xp), owned_target_shards,
-    int(selectable_boxes), target_cost, 0, paid_pass
+    int(selectable_boxes), target_cost_total, 0, paid_pass
 )
 runs_with_bonus = required_runs(
     data, int(current_level), int(current_level_xp), owned_target_shards,
-    int(selectable_boxes), target_cost, bonus_xp, paid_pass
+    int(selectable_boxes), target_cost_total, bonus_xp, paid_pass
 )
 span_days = (end_date - start_date).days + 1
 daily_average = runs_with_bonus / span_days
