@@ -100,3 +100,35 @@ def count_bonus_xp(entries: list[dict[str, Any]], start: date, end: date) -> int
         if isinstance(when, date) and start <= when <= end:
             total += int(xp or 0)
     return total
+
+
+def thursdays_between(start: date, end: date) -> list[date]:
+    """Return every Thursday in the inclusive date range."""
+    if end < start:
+        return []
+    days_until_thursday = (3 - start.weekday()) % 7
+    first = start.fromordinal(start.toordinal() + days_until_thursday)
+    result: list[date] = []
+    current = first
+    from datetime import timedelta
+    while current <= end:
+        result.append(current)
+        current += timedelta(days=7)
+    return result
+
+
+def daily_run_plan(total_required_runs: int, start: date, end: date) -> dict[str, int | float]:
+    """Round the average daily runs up and calculate the resulting practical plan."""
+    if end < start:
+        raise ValueError("종료일은 시작일보다 빠를 수 없습니다.")
+    days = (end - start).days + 1
+    exact_daily = total_required_runs / days
+    daily_runs = ceil(exact_daily)
+    planned_total_runs = daily_runs * days
+    return {
+        "days": days,
+        "exact_daily_runs": exact_daily,
+        "daily_runs": daily_runs,
+        "planned_total_runs": planned_total_runs,
+        "modules": planned_total_runs * MODULES_PER_RUN,
+    }
