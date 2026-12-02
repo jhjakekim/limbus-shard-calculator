@@ -13,7 +13,6 @@ from calculator import (
     EXPECTED_SHARDS_PER_SELECTABLE_BOX,
     MODULES_PER_RUN,
     XP_PER_RUN,
-    count_bonus_xp,
     required_runs,
     simulate,
     thursdays_between,
@@ -222,7 +221,7 @@ with d2:
     end_date = st.date_input("목표 종료일", key="end_date")
 
 st.subheader("주차별 추가 보상 사용 계획")
-st.caption("각 주차마다 추가 보상 사용 횟수를 0~3회로 설정하세요. 1회당 XP와 모듈 6개를 반영합니다.")
+st.caption("주간 추가 보상은 매주 3회 사용으로 고정합니다. 주차별 1회당 XP와 모듈 6개를 반영합니다.")
 if end_date < start_date:
     st.error("목표 종료일은 시작일보다 빠를 수 없습니다.")
     st.stop()
@@ -233,24 +232,16 @@ if not thursday_dates:
     st.info("선택한 기간에는 목요일이 없습니다. 주간 추가 보상 XP는 0으로 계산합니다.")
 for week_date in thursday_dates:
     with st.container():
-        c1, c2, c3 = st.columns([2, 1, 2])
-        c1.write(f"주차 · {week_date:%Y-%m-%d}")
+        c1, c2 = st.columns([2, 3])
+        c1.write(f"주차 · {week_date:%Y-%m-%d} (3회 고정)")
         _bonus_key = week_date.isoformat()
         _saved_bonus = st.session_state.get("cloud_bonus_settings", {}).get(_bonus_key, {})
-        st.session_state.setdefault(
-            f"bonus_uses_{_bonus_key}", int(_saved_bonus.get("uses", 3))
-        )
         st.session_state.setdefault(f"bonus_xp_{_bonus_key}", int(_saved_bonus.get("xp", 225)))
-        uses = c2.number_input(
-            "사용 횟수", min_value=0, max_value=3, step=1,
-            key=f"bonus_uses_{_bonus_key}"
-        )
-        xp = c3.selectbox("1회당 추가 XP", [225, 230, 235, 250], key=f"bonus_xp_{_bonus_key}")
-        if uses:
-            bonus_entries.append({"사용일": week_date, "횟수": int(uses), "XP": int(xp)})
+        xp = c2.selectbox("1회당 추가 XP", [225, 230, 235, 250], key=f"bonus_xp_{_bonus_key}")
+        bonus_entries.append({"사용일": week_date, "횟수": 3, "XP": int(xp)})
 
 bonus_xp = sum(entry["횟수"] * entry["XP"] for entry in bonus_entries)
-weekly_bonus_uses = sum(entry["횟수"] for entry in bonus_entries)
+weekly_bonus_uses = len(thursday_dates) * 3
 
 target_cost_total = sum(row["필요 파편"] for row in target_rows)
 target_sinners = sorted({row["수감자"] for row in target_rows}, key=SINNERS.index)
@@ -325,7 +316,7 @@ _bonus_settings = {}
 for _bonus_date in thursday_dates:
     _bonus_key = _bonus_date.isoformat()
     _bonus_settings[_bonus_key] = {
-        "uses": int(st.session_state.get(f"bonus_uses_{_bonus_key}", 3)),
+        "uses": 3,
         "xp": int(st.session_state.get(f"bonus_xp_{_bonus_key}", 225)),
     }
 _payload = {
