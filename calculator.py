@@ -8,6 +8,9 @@ XP_PER_LEVEL = 10
 XP_PER_RUN = 30
 MODULES_PER_RUN = 5
 EXPECTED_SHARDS_PER_SELECTABLE_BOX = 2.0
+SELECTABLE_BOXES_PER_RUN = 9
+EXPECTED_SHARDS_PER_RUN = SELECTABLE_BOXES_PER_RUN * EXPECTED_SHARDS_PER_SELECTABLE_BOX
+WEEKLY_BONUS_RUNS_BY_XP = {225: 1, 230: 2, 235: 2, 250: 3}
 
 def _box_count(text: str | None) -> int:
     if not text:
@@ -139,3 +142,18 @@ def daily_run_plan(
         "weekly_bonus_modules": weekly_bonus_uses * 6,
         "modules": planned_total_runs * MODULES_PER_RUN + weekly_bonus_uses * 6,
     }
+
+
+def weekly_bonus_runs_from_xp(xp_values: list[int]) -> int:
+    """Convert each week's bonus XP setting into its corresponding MD runs."""
+    try:
+        return sum(WEEKLY_BONUS_RUNS_BY_XP[int(xp)] for xp in xp_values)
+    except KeyError as exc:
+        raise ValueError(f"지원하지 않는 주간 추가 보상 XP입니다: {exc.args[0]}") from exc
+
+
+def required_runs_from_shards(remaining_shards: int | float) -> int:
+    """Calculate extra MD runs at 18 expected shards per run."""
+    if remaining_shards <= 0:
+        return 0
+    return ceil(remaining_shards / EXPECTED_SHARDS_PER_RUN)
