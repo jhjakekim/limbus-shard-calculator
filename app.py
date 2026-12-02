@@ -11,10 +11,11 @@ from storage import get_supabase_client, load_user_data, save_user_data
 
 from calculator import (
     EXPECTED_SHARDS_PER_SELECTABLE_BOX,
+    EXPECTED_SHARDS_PER_RUN,
     MODULES_PER_RUN,
     XP_PER_RUN,
-    required_runs,
-    simulate,
+    required_runs_from_shards,
+    weekly_bonus_runs_from_xp,
     thursdays_between,
     daily_run_plan,
 )
@@ -242,24 +243,27 @@ for week_date in thursday_dates:
 
 bonus_xp = sum(entry["XP"] for entry in bonus_entries)
 weekly_bonus_uses = len(thursday_dates) * 3
+weekly_bonus_runs = weekly_bonus_runs_from_xp([entry["XP"] for entry in bonus_entries])
 
+# 1~2단계: 정가 비용에서 대상 수감자 파편과 보유 선택 상자 기대값 차감
 target_cost_total = sum(row["필요 파편"] for row in target_rows)
 target_sinners = sorted({row["수감자"] for row in target_rows}, key=SINNERS.index)
 owned_target_shards = sum(int(shards[sinner]) for sinner in target_sinners)
-shortage_before_boxes = max(0, target_cost_total - owned_target_shards)
-shortage = max(0, shortage_before_boxes - int(selectable_boxes * EXPECTED_SHARDS_PER_SELECTABLE_BOX))
-runs_no_bonus = required_runs(
-    data, int(current_level), int(current_level_xp), owned_target_shards,
-    int(selectable_boxes), target_cost_total, 0, paid_pass
-)
-runs_with_bonus = required_runs(
-    data, int(current_level), int(current_level_xp), owned_target_shards,
-    int(selectable_boxes), target_cost_total, bonus_xp, paid_pass
-)
+owned_box_shards = int(selectable_boxes * EXPECTED_SHARDS_PER_SELECTABLE_BOX)
+shortage = max(0, target_cost_total - owned_target_shards - owned_box_shards)
+
+# 3단계: 주간 보상 획득 거던 판수에 해당하는 파편을 먼저 차감
+weekly_bonus_shards = weekly_bonus_runs * EXPECTED_SHARDS_PER_RUN
+remaining_shards_after_weekly = max(0, shortage - weekly_bonus_shards)
+
+# 4~6단계: 남은 파편에 필요한 추가 판수를 구하고 주간 보상 판수를 더함
+runs_no_bonus = required_runs_from_shards(shortage)
+extra_runs_after_weekly = required_runs_from_shards(remaining_shards_after_weekly)
+total_required_runs = extra_runs_after_weekly + weekly_bonus_runs
+
 span_days = (end_date - start_date).days + 1
-daily_plan = daily_run_plan(runs_with_bonus, start_date, end_date, weekly_bonus_uses)
+daily_plan = daily_run_plan(total_required_runs, start_date, end_date, weekly_bonus_uses)
 daily_average = daily_plan["exact_daily_runs"]
-result = simulate(data, int(current_level), int(current_level_xp), runs_with_bonus, bonus_xp, paid_pass)
 
 st.header("4. 계산 결과")
 st.subheader("목표 목록")
@@ -269,7 +273,7 @@ st.caption("동일 수감자를 여러 번 목표로 지정해도 현재 보유 
 r1, r2, r3 = st.columns(3)
 r1.metric("정가까지 부족한 파편", f"{shortage:,.0f}개", help="선택 상자는 평균 2파편으로 환산")
 r2.metric("주간 보상 제외 필요 판수", f"{runs_no_bonus:,}판")
-r3.metric("주간 보상 포함 필요 판수", f"{runs_with_bonus:,}판", delta=f"{runs_no_bonus - runs_with_bonus:+,}판 절감")
+r3.metric("주간 보상 포함 총 필요 판수", f"{total_required_runs:,}판", delta=f"{runs_no_bonus - total_required_runs:+,}판 차이")
 
 r4, r5, r6 = st.columns(3)
 r4.metric("하루 평균 필요 판수", f"{daily_plan['daily_runs']}판", help=f"정확한 평균: {daily_average:.2f}판")
@@ -281,13 +285,11 @@ r5.caption(
 )
 r6.metric("기간 내 추가 XP", f"{bonus_xp:,} XP")
 
-st.subheader("예상 패스 보상")
-b1, b2 = st.columns(2)
-b1.metric("추가 획득 선택 상자", f"{result['future_boxes']:,}개")
-b2.metric("추가 선택 상자 기대 파편", f"{result['expected_future_shards']:,.0f}개")
+st.subheader("파편 획득량 계산 내역")
 st.caption(
-    f"현재 대상 파편 {owned_target_shards:,}개 + 보유 선택 상자 기대값 {selectable_boxes * 2:,}개 "
-    f"+ 패스 보상 기대값 {result['expected_future_shards']:,.0f}개를 합산합니다."
+    f"거던 1회당 선택 상자 9개 × 평균 2파편 = {EXPECTED_SHARDS_PER_RUN:.0f}파편. "
+    f"주간 보상 획득 거던 {weekly_bonus_runs}판에서 {weekly_bonus_shards:,.0f}파편을 먼저 차감하고, "
+    f"추가 거던 {extra_runs_after_weekly}판을 더해 총 {total_required_runs}판으로 계산합니다."
 )
 
 with st.expander("보유 자원 확인"):
