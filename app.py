@@ -47,10 +47,19 @@ with st.expander("계산 기준 및 주의사항", expanded=False):
 
 st.header("1. 정가 목표")
 st.caption("목표를 추가하면 즉시 목록에 반영됩니다. 같은 수감자의 파편은 해당 수감자의 목표 전체에 한 번만 합산합니다.")
-if "target_entries" not in st.session_state:
+if (
+    "target_entries" not in st.session_state
+    or not isinstance(st.session_state.target_entries, list)
+    or (st.session_state.target_entries and not isinstance(st.session_state.target_entries[0], dict))
+):
     st.session_state.target_entries = [
         {"id": 1, "목표 이름": "", "대상 수감자": SINNERS[0], "정가 종류": "3성 인격"}
     ]
+for index, saved_entry in enumerate(st.session_state.target_entries):
+    saved_entry.setdefault("id", index + 1)
+    saved_entry.setdefault("목표 이름", "")
+    saved_entry.setdefault("대상 수감자", SINNERS[0])
+    saved_entry.setdefault("정가 종류", "3성 인격")
 
 target_rows = []
 for idx, entry in enumerate(st.session_state.target_entries):
