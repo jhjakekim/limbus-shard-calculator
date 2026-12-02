@@ -14,6 +14,8 @@ from calculator import (
     count_bonus_xp,
     required_runs,
     simulate,
+    thursdays_between,
+    daily_run_plan,
 )
 
 st.set_page_config(page_title="림버스 파편 정가 계산기", page_icon="🪞", layout="wide")
@@ -44,37 +46,52 @@ with st.expander("계산 기준 및 주의사항", expanded=False):
     )
 
 st.header("1. 정가 목표")
-st.caption("표에 행을 추가해 여러 인격/E.G.O를 동시에 목표로 설정할 수 있습니다. 같은 수감자의 파편은 해당 수감자의 목표들끼리 공유합니다.")
+st.caption("목표를 추가하면 즉시 목록에 반영됩니다. 같은 수감자의 파편은 해당 수감자의 목표 전체에 한 번만 합산합니다.")
 if "target_entries" not in st.session_state:
-    st.session_state.target_entries = pd.DataFrame([
-        {"목표 이름": "", "대상 수감자": SINNERS[0], "정가 종류": "3성 인격"}
-    ])
-target_df = st.data_editor(
-    st.session_state.target_entries,
-    num_rows="dynamic",
-    use_container_width=True,
-    column_config={
-        "목표 이름": st.column_config.TextColumn("목표 인격 / E.G.O", help="목표 이름을 입력하세요."),
-        "대상 수감자": st.column_config.SelectboxColumn("대상 수감자", options=SINNERS, required=True),
-        "정가 종류": st.column_config.SelectboxColumn("정가 종류", options=["2성 인격", "3성 인격", "E.G.O"], required=True),
-    },
-    key="target_editor",
-)
-st.session_state.target_entries = target_df
+    st.session_state.target_entries = [
+        {"id": 1, "목표 이름": "", "대상 수감자": SINNERS[0], "정가 종류": "3성 인격"}
+    ]
+
 target_rows = []
-for _, row in target_df.iterrows():
-    sinner = row.get("대상 수감자")
-    kind = row.get("정가 종류")
-    if sinner in SINNERS and kind in ["2성 인격", "3성 인격", "E.G.O"]:
-        cost = 150 if kind == "2성 인격" else 400
+for idx, entry in enumerate(st.session_state.target_entries):
+    with st.container(border=True):
+        head, remove_col = st.columns([8, 1])
+        head.markdown(f"**목표 {idx + 1}**")
+        if remove_col.button("삭제", key=f"remove_target_{entry['id']}"):
+            st.session_state.target_entries.pop(idx)
+            st.rerun()
+        c1, c2, c3 = st.columns([2, 1, 1])
+        entry["목표 이름"] = c1.text_input(
+            "목표 인격 / E.G.O 이름", value=entry.get("목표 이름", ""),
+            key=f"target_name_{entry['id']}", placeholder="예: 이름 입력"
+        )
+        entry["대상 수감자"] = c2.selectbox(
+            "대상 수감자", SINNERS,
+            index=SINNERS.index(entry.get("대상 수감자", SINNERS[0])),
+            key=f"target_sinner_{entry['id']}"
+        )
+        kinds = ["2성 인격", "3성 인격", "E.G.O"]
+        current_kind = entry.get("정가 종류", "3성 인격")
+        entry["정가 종류"] = c3.selectbox(
+            "정가 종류", kinds, index=kinds.index(current_kind),
+            key=f"target_kind_{entry['id']}"
+        )
         target_rows.append({
-            "목표": str(row.get("목표 이름", "") or "").strip() or "(이름 미입력)",
-            "수감자": sinner,
-            "종류": kind,
-            "필요 파편": cost,
+            "목표": entry["목표 이름"].strip() or f"목표 {idx + 1}",
+            "수감자": entry["대상 수감자"],
+            "종류": entry["정가 종류"],
+            "필요 파편": 150 if entry["정가 종류"] == "2성 인격" else 400,
         })
+
+if st.button("＋ 정가 목표 추가", type="primary", key="add_target"):
+    next_id = max((entry["id"] for entry in st.session_state.target_entries), default=0) + 1
+    st.session_state.target_entries.append({
+        "id": next_id, "목표 이름": "", "대상 수감자": SINNERS[0], "정가 종류": "3성 인격"
+    })
+    st.rerun()
+
 if not target_rows:
-    st.warning("계산할 목표를 한 개 이상 추가해 주세요.")
+    st.warning("정가 목표를 한 개 이상 추가해 주세요.")
     st.stop()
 
 st.header("2. 현재 보유량")
@@ -111,24 +128,28 @@ with d2:
     end_date = st.date_input("목표 종료일", value=date.today() + timedelta(days=30))
 
 st.subheader("주차별 추가 보상 사용 계획")
-st.caption("각 행에 사용할 날짜와 XP를 입력하세요. 225 / 230 / 235 / 250 XP 중 선택할 수 있습니다.")
-if "weekly_entries" not in st.session_state:
-    st.session_state.weekly_entries = pd.DataFrame([{"사용일": date.today(), "XP": 225}])
-weekly_df = st.data_editor(
-    st.session_state.weekly_entries,
-    num_rows="dynamic",
-    use_container_width=True,
-    column_config={
-        "사용일": st.column_config.DateColumn("사용일", format="YYYY-MM-DD"),
-        "XP": st.column_config.SelectboxColumn("추가 XP", options=[225, 230, 235, 250], required=True),
-    },
-    key="weekly_editor",
-)
-st.session_state.weekly_entries = weekly_df
-
+st.caption("시작일부터 종료일까지 포함되는 모든 목요일에 추가 보상을 사용하는 것으로 기본 설정합니다. 사용하지 않을 목요일은 체크를 해제하세요.")
 if end_date < start_date:
     st.error("목표 종료일은 시작일보다 빠를 수 없습니다.")
     st.stop()
+
+bonus_entries = []
+thursday_dates = thursdays_between(start_date, end_date)
+if not thursday_dates:
+    st.info("선택한 기간에는 목요일이 없습니다. 주간 추가 보상 XP는 0으로 계산합니다.")
+for week_date in thursday_dates:
+    with st.container():
+        c1, c2, c3 = st.columns([2, 1, 2])
+        c1.write(f"목요일 · {week_date:%Y-%m-%d}")
+        enabled = c2.checkbox("사용", value=True, key=f"bonus_enabled_{week_date.isoformat()}")
+        xp = c3.selectbox(
+            "추가 XP", [225, 230, 235, 250], index=0,
+            key=f"bonus_xp_{week_date.isoformat()}"
+        )
+        if enabled:
+            bonus_entries.append({"사용일": week_date, "XP": xp})
+
+bonus_xp = count_bonus_xp(bonus_entries, start_date, end_date)
 
 target_cost_total = sum(row["필요 파편"] for row in target_rows)
 target_sinners = sorted({row["수감자"] for row in target_rows}, key=SINNERS.index)
@@ -147,7 +168,8 @@ runs_with_bonus = required_runs(
     int(selectable_boxes), target_cost_total, bonus_xp, paid_pass
 )
 span_days = (end_date - start_date).days + 1
-daily_average = runs_with_bonus / span_days
+daily_plan = daily_run_plan(runs_with_bonus, start_date, end_date)
+daily_average = daily_plan["exact_daily_runs"]
 result = simulate(data, int(current_level), int(current_level_xp), runs_with_bonus, bonus_xp, paid_pass)
 
 st.header("4. 계산 결과")
@@ -161,8 +183,10 @@ r2.metric("주간 보상 제외 필요 판수", f"{runs_no_bonus:,}판")
 r3.metric("주간 보상 포함 필요 판수", f"{runs_with_bonus:,}판", delta=f"{runs_no_bonus - runs_with_bonus:+,}판 절감")
 
 r4, r5, r6 = st.columns(3)
-r4.metric("하루 평균 필요 판수", f"{daily_average:.2f}판")
-r5.metric("거울 던전 모듈", f"{runs_with_bonus * MODULES_PER_RUN:,}개")
+r4.metric("하루 평균 필요 판수", f"{daily_plan['daily_runs']}판", help=f"정확한 평균: {daily_average:.2f}판")
+r4.caption(f"소수 계산값: ({daily_average:.2f}판/일)")
+r5.metric("거울 던전 모듈", f"{daily_plan['modules']:,}개")
+r5.caption(f"하루 {daily_plan['daily_runs']}판 × {span_days}일 × 5모듈")
 r6.metric("기간 내 추가 XP", f"{bonus_xp:,} XP")
 
 st.subheader("예상 패스 보상")
