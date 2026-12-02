@@ -7,6 +7,8 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from storage import get_supabase_client, load_user_data, save_user_data
+
 from calculator import (
     EXPECTED_SHARDS_PER_SELECTABLE_BOX,
     MODULES_PER_RUN,
@@ -19,6 +21,73 @@ from calculator import (
 )
 
 st.set_page_config(page_title="림버스 파편 정가 계산기", page_icon="🪞", layout="wide")
+
+# Google OIDC 로그인 설정 확인
+try:
+    _google_auth = st.secrets["auth"]["google"]
+    _ = _google_auth["client_id"], _google_auth["client_secret"], _google_auth["server_metadata_url"]
+except Exception:
+    st.title("🪞 거울 던전 파편 정가 계산기")
+    st.error("Google 로그인 설정이 아직 완료되지 않았습니다.")
+    st.markdown(
+        "관리자는 저장소의 `secrets.toml.example`을 참고해 "
+        "Streamlit Community Cloud의 앱 설정 → Secrets에 인증 정보를 등록해야 합니다."
+    )
+    st.stop()
+
+if not st.user.is_logged_in:
+    st.title("🪞 거울 던전 파편 정가 계산기")
+    st.markdown("계산기 데이터를 계정별로 저장하려면 Google 로그인이 필요합니다.")
+    st.button("Google 계정으로 로그인", on_click=st.login, args=("google",), type="primary")
+    st.stop()
+
+user_id = st.user.sub
+if not user_id:
+    st.error("Google 계정 식별 정보를 확인할 수 없습니다. 다시 로그인해 주세요.")
+    st.button("로그아웃", on_click=st.logout)
+    st.stop()
+
+# 다른 Google 계정으로 전환한 경우 이전 계정의 화면 상태를 비웁니다.
+if st.session_state.get("cloud_user_id") != user_id:
+    for _state_key in list(st.session_state.keys()):
+        del st.session_state[_state_key]
+    st.session_state["cloud_user_id"] = user_id
+
+try:
+    _supabase_url = st.secrets["supabase"]["url"]
+    _supabase_service_key = st.secrets["supabase"]["service_role_key"]
+    supabase = get_supabase_client(_supabase_url, _supabase_service_key)
+except Exception:
+    st.title("🪞 거울 던전 파편 정가 계산기")
+    st.error("데이터베이스 연결 설정이 아직 완료되지 않았습니다.")
+    st.markdown(
+        "Supabase 프로젝트를 만든 뒤 `secrets.toml.example`의 "
+        "`[supabase]` 항목을 앱 Secrets에 등록해 주세요."
+    )
+    st.stop()
+
+# 저장 데이터를 위젯 생성 전에 불러옵니다.
+if "cloud_data_loaded" not in st.session_state:
+    try:
+        _saved = load_user_data(supabase, user_id) or {}
+        for _key, _value in _saved.get("widget_state", {}).items():
+            if _key in ("start_date", "end_date") and isinstance(_value, str):
+                _value = date.fromisoformat(_value)
+            if _key not in st.session_state:
+                st.session_state[_key] = _value
+        if "target_entries" in _saved:
+            st.session_state["target_entries"] = _saved["target_entries"]
+        st.session_state["cloud_bonus_settings"] = _saved.get("bonus_settings", {})
+        st.session_state["cloud_data_loaded"] = True
+        st.session_state["cloud_last_saved"] = None
+    except Exception as exc:
+        st.error(f"저장된 데이터를 불러오지 못했습니다: {exc}")
+        st.stop()
+
+with st.sidebar:
+    st.write(f"로그인 계정: {st.user.get('email', 'Google 사용자')}")
+    st.button("로그아웃", on_click=st.logout)
+
 DATA_PATH = Path(__file__).parent / "data" / "season8_rewards.json"
 
 SINNERS = [
@@ -71,7 +140,7 @@ for idx, entry in enumerate(st.session_state.target_entries):
     with st.container(border=True):
         head, remove_col = st.columns([8, 1])
         head.markdown(f"**목표 {idx + 1}**")
-        if remove_col.button("삭제", key=f"remove_target_{entry['id']}"):
+        if remove_col.button("삭제", key=f"remove_target_{entry['id']}", disabled=len(st.session_state.target_entries) <= 1):
             st.session_state.target_entries.pop(idx)
             st.rerun()
         c1, c2, c3 = st.columns([2, 1, 1])
@@ -119,28 +188,28 @@ with st.expander("수감자별 보유 파편 입력", expanded=True):
             shards[sinner] = st.number_input(f"{sinner} 파편", min_value=0, step=1, value=0, key=f"shard_{sinner}")
 inventory_cols = st.columns(4)
 with inventory_cols[0]:
-    selectable_boxes = st.number_input("자아 파편 선택 상자", min_value=0, step=1, value=0)
+    selectable_boxes = st.number_input("자아 파편 선택 상자", min_value=0, step=1, value=0, key="selectable_boxes")
 with inventory_cols[1]:
-    general_boxes = st.number_input("일반 자아 파편 상자", min_value=0, step=1, value=0)
+    general_boxes = st.number_input("일반 자아 파편 상자", min_value=0, step=1, value=0, key="general_boxes")
 with inventory_cols[2]:
-    thread = st.number_input("끈 보유량", min_value=0, step=1, value=0)
+    thread = st.number_input("끈 보유량", min_value=0, step=1, value=0, key="thread")
 with inventory_cols[3]:
-    common_shards = st.number_input("공용 파편 보유량", min_value=0, step=1, value=0)
+    common_shards = st.number_input("공용 파편 보유량", min_value=0, step=1, value=0, key="common_shards")
 
 st.header("3. 패스 및 기간 설정")
 p1, p2, p3 = st.columns(3)
 with p1:
-    current_level = st.number_input("현재 패스 레벨", min_value=1, max_value=10000, value=120, step=1)
+    current_level = st.number_input("현재 패스 레벨", min_value=1, max_value=10000, value=120, step=1, key="current_level")
 with p2:
-    current_level_xp = st.number_input("현재 레벨에서 쌓인 XP", min_value=0, max_value=9, value=0, step=1)
+    current_level_xp = st.number_input("현재 레벨에서 쌓인 XP", min_value=0, max_value=9, value=0, step=1, key="current_level_xp")
 with p3:
-    paid_pass = st.checkbox("유료 패스 보유", value=False)
+    paid_pass = st.checkbox("유료 패스 보유", value=False, key="paid_pass")
 
 d1, d2 = st.columns(2)
 with d1:
-    start_date = st.date_input("계산 시작일", value=date.today())
+    start_date = st.date_input("계산 시작일", value=date.today(), key="start_date")
 with d2:
-    end_date = st.date_input("목표 종료일", value=date.today() + timedelta(days=30))
+    end_date = st.date_input("목표 종료일", value=date.today() + timedelta(days=30), key="end_date")
 
 st.subheader("주차별 추가 보상 사용 계획")
 st.caption("시작일부터 종료일까지 포함되는 모든 목요일에 추가 보상을 사용하는 것으로 기본 설정합니다. 사용하지 않을 목요일은 체크를 해제하세요.")
@@ -156,10 +225,16 @@ for week_date in thursday_dates:
     with st.container():
         c1, c2, c3 = st.columns([2, 1, 2])
         c1.write(f"목요일 · {week_date:%Y-%m-%d}")
-        enabled = c2.checkbox("사용", value=True, key=f"bonus_enabled_{week_date.isoformat()}")
+        _bonus_key = week_date.isoformat()
+        _saved_bonus = st.session_state.get("cloud_bonus_settings", {}).get(_bonus_key, {})
+        enabled = c2.checkbox(
+            "사용", value=bool(_saved_bonus.get("enabled", True)),
+            key=f"bonus_enabled_{_bonus_key}"
+        )
         xp = c3.selectbox(
-            "추가 XP", [225, 230, 235, 250], index=0,
-            key=f"bonus_xp_{week_date.isoformat()}"
+            "추가 XP", [225, 230, 235, 250],
+            index=[225, 230, 235, 250].index(_saved_bonus.get("xp", 225)),
+            key=f"bonus_xp_{_bonus_key}"
         )
         if enabled:
             bonus_entries.append({"사용일": week_date, "XP": xp})
@@ -218,3 +293,36 @@ with st.expander("보유 자원 확인"):
     })
 
 st.info("이 결과는 선택 상자 평균값을 이용한 기대값이며, 실제 상자 개봉 결과와 다를 수 있습니다. 주간 추가 보상 사용에 필요한 모듈은 현재 합계에 포함하지 않았습니다.")
+
+# Google 계정별 자동 저장
+_widget_keys = [
+    "selectable_boxes", "general_boxes", "thread", "common_shards",
+    "current_level", "current_level_xp", "paid_pass", "start_date", "end_date",
+]
+_widget_state = {key: st.session_state[key] for key in _widget_keys if key in st.session_state}
+_widget_state.update({
+    f"shard_{sinner}": int(st.session_state.get(f"shard_{sinner}", 0))
+    for sinner in SINNERS
+})
+_bonus_settings = {}
+for _bonus_date in thursday_dates:
+    _bonus_key = _bonus_date.isoformat()
+    _bonus_settings[_bonus_key] = {
+        "enabled": bool(st.session_state.get(f"bonus_enabled_{_bonus_key}", True)),
+        "xp": int(st.session_state.get(f"bonus_xp_{_bonus_key}", 225)),
+    }
+_payload = {
+    "target_entries": st.session_state.target_entries,
+    "widget_state": _widget_state,
+    "bonus_settings": _bonus_settings,
+}
+try:
+    _payload_signature = json.dumps(_payload, ensure_ascii=False, sort_keys=True, default=str)
+    if _payload_signature != st.session_state.get("cloud_last_saved"):
+        save_user_data(supabase, user_id, _payload)
+        st.session_state["cloud_last_saved"] = _payload_signature
+        st.caption("☁️ 입력 내용이 계정에 자동 저장됩니다.")
+    else:
+        st.caption("☁️ 모든 변경 사항이 저장되어 있습니다.")
+except Exception as exc:
+    st.warning(f"자동 저장에 실패했습니다. 현재 접속 중인 화면에는 입력 내용이 유지됩니다. 오류: {exc}")
