@@ -307,6 +307,9 @@ _widget_keys = [
     "current_level", "current_level_xp", "paid_pass", "start_date", "end_date",
 ]
 _widget_state = {key: st.session_state[key] for key in _widget_keys if key in st.session_state}
+for _date_key in ("start_date", "end_date"):
+    if _date_key in _widget_state:
+        _widget_state[_date_key] = _widget_state[_date_key].isoformat()
 _widget_state.update({
     f"shard_{sinner}": int(st.session_state.get(f"shard_{sinner}", 0))
     for sinner in SINNERS
