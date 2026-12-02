@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from math import ceil
 import json
 from pathlib import Path
 
@@ -249,7 +250,7 @@ for week_date in thursday_dates:
 bonus_summary = weekly_bonus_summary([entry["방식"] for entry in bonus_entries])
 extra_pass_levels = float(bonus_summary["extra_pass_levels"])
 weekly_bonus_uses = int(bonus_summary["claim_count"])
-bonus_shards_per_level = 3 if paid_pass else 0
+bonus_shards_per_level = 3 if paid_pass else 1
 weekly_bonus_shards = extra_pass_levels * bonus_shards_per_level * EXPECTED_SHARDS_PER_SELECTABLE_BOX
 
 # 1~2단계: 정가 비용에서 대상 수감자 파편과 보유 선택 상자 기대값 차감
@@ -266,7 +267,7 @@ remaining_shards_after_weekly = max(0.0, shortage - weekly_bonus_shards)
 runs_no_bonus = required_runs_from_shards(shortage)
 extra_runs_after_weekly_exact = remaining_shards_after_weekly / EXPECTED_SHARDS_PER_RUN
 total_required_runs_exact = extra_runs_after_weekly_exact + weekly_bonus_uses
-total_required_runs = int(__import__("math").ceil(total_required_runs_exact))
+total_required_runs = ceil(total_required_runs_exact)
 
 span_days = (end_date - start_date).days + 1
 daily_plan = daily_run_plan(total_required_runs_exact, start_date, end_date, weekly_bonus_uses)
