@@ -10,7 +10,13 @@ MODULES_PER_RUN = 5
 EXPECTED_SHARDS_PER_SELECTABLE_BOX = 2.0
 SELECTABLE_BOXES_PER_RUN = 9
 EXPECTED_SHARDS_PER_RUN = SELECTABLE_BOXES_PER_RUN * EXPECTED_SHARDS_PER_SELECTABLE_BOX  # 9 boxes × 2 expected shards
-WEEKLY_BONUS_RUNS_BY_XP = {225: 1, 230: 2, 235: 2, 250: 3}
+WEEKLY_BONUS_MODES = {
+    "미수령": {"total_levels": 0.0, "claims": 0},
+    "1회 몰아서": {"total_levels": 22.5, "claims": 1},
+    "2회 분할 (2+1)": {"total_levels": 23.0, "claims": 2},
+    "2회 분할 (1+2)": {"total_levels": 23.5, "claims": 2},
+    "3회 각각": {"total_levels": 25.0, "claims": 3},
+}
 
 def _box_count(text: str | None) -> int:
     if not text:
@@ -121,7 +127,7 @@ def thursdays_between(start: date, end: date) -> list[date]:
 
 
 def daily_run_plan(
-    total_required_runs: int,
+    total_required_runs: int | float,
     start: date,
     end: date,
     weekly_bonus_uses: int = 0,
@@ -144,12 +150,23 @@ def daily_run_plan(
     }
 
 
-def weekly_bonus_runs_from_xp(xp_values: list[int]) -> int:
-    """Convert each week's bonus XP setting into its corresponding MD runs."""
-    try:
-        return sum(WEEKLY_BONUS_RUNS_BY_XP[int(xp)] for xp in xp_values)
-    except KeyError as exc:
-        raise ValueError(f"지원하지 않는 주간 추가 보상 XP입니다: {exc.args[0]}") from exc
+def weekly_bonus_summary(modes: list[str]) -> dict[str, int | float]:
+    """Summarize weekly reward claim patterns and bonus pass levels."""
+    total_extra_levels = 0.0
+    total_claims = 0
+    for mode in modes:
+        if mode not in WEEKLY_BONUS_MODES:
+            raise ValueError(f"지원하지 않는 주간 추가 보상 방식입니다: {mode}")
+        setting = WEEKLY_BONUS_MODES[mode]
+        # Claiming rewards requires one MD run per claim; subtract the
+        # ordinary 3 pass levels earned by each of those runs.
+        extra_levels = max(0.0, setting["total_levels"] - setting["claims"] * 3)
+        total_extra_levels += extra_levels
+        total_claims += int(setting["claims"])
+    return {
+        "extra_pass_levels": total_extra_levels,
+        "claim_count": total_claims,
+    }
 
 
 def required_runs_from_shards(remaining_shards: int | float) -> int:
