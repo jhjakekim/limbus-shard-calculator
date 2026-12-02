@@ -222,7 +222,7 @@ with d2:
     end_date = st.date_input("목표 종료일", key="end_date")
 
 st.subheader("주차별 추가 보상 사용 계획")
-st.caption("시작일부터 종료일까지 포함되는 모든 목요일에 추가 보상을 사용하는 것으로 기본 설정합니다. 사용하지 않을 목요일은 체크를 해제하세요.")
+st.caption("각 주차마다 추가 보상 사용 횟수를 0~3회로 설정하세요. 1회당 XP와 모듈 6개를 반영합니다.")
 if end_date < start_date:
     st.error("목표 종료일은 시작일보다 빠를 수 없습니다.")
     st.stop()
@@ -234,19 +234,23 @@ if not thursday_dates:
 for week_date in thursday_dates:
     with st.container():
         c1, c2, c3 = st.columns([2, 1, 2])
-        c1.write(f"목요일 · {week_date:%Y-%m-%d}")
+        c1.write(f"주차 · {week_date:%Y-%m-%d}")
         _bonus_key = week_date.isoformat()
         _saved_bonus = st.session_state.get("cloud_bonus_settings", {}).get(_bonus_key, {})
         st.session_state.setdefault(
-            f"bonus_enabled_{_bonus_key}", bool(_saved_bonus.get("enabled", True))
+            f"bonus_uses_{_bonus_key}", int(_saved_bonus.get("uses", 3))
         )
         st.session_state.setdefault(f"bonus_xp_{_bonus_key}", int(_saved_bonus.get("xp", 225)))
-        enabled = c2.checkbox("사용", key=f"bonus_enabled_{_bonus_key}")
-        xp = c3.selectbox("추가 XP", [225, 230, 235, 250], key=f"bonus_xp_{_bonus_key}")
-        if enabled:
-            bonus_entries.append({"사용일": week_date, "XP": xp})
+        uses = c2.number_input(
+            "사용 횟수", min_value=0, max_value=3, step=1,
+            key=f"bonus_uses_{_bonus_key}"
+        )
+        xp = c3.selectbox("1회당 추가 XP", [225, 230, 235, 250], key=f"bonus_xp_{_bonus_key}")
+        if uses:
+            bonus_entries.append({"사용일": week_date, "횟수": int(uses), "XP": int(xp)})
 
-bonus_xp = count_bonus_xp(bonus_entries, start_date, end_date)
+bonus_xp = sum(entry["횟수"] * entry["XP"] for entry in bonus_entries)
+weekly_bonus_uses = sum(entry["횟수"] for entry in bonus_entries)
 
 target_cost_total = sum(row["필요 파편"] for row in target_rows)
 target_sinners = sorted({row["수감자"] for row in target_rows}, key=SINNERS.index)
@@ -262,7 +266,6 @@ runs_with_bonus = required_runs(
     int(selectable_boxes), target_cost_total, bonus_xp, paid_pass
 )
 span_days = (end_date - start_date).days + 1
-weekly_bonus_uses = len(bonus_entries)
 daily_plan = daily_run_plan(runs_with_bonus, start_date, end_date, weekly_bonus_uses)
 daily_average = daily_plan["exact_daily_runs"]
 result = simulate(data, int(current_level), int(current_level_xp), runs_with_bonus, bonus_xp, paid_pass)
@@ -322,7 +325,7 @@ _bonus_settings = {}
 for _bonus_date in thursday_dates:
     _bonus_key = _bonus_date.isoformat()
     _bonus_settings[_bonus_key] = {
-        "enabled": bool(st.session_state.get(f"bonus_enabled_{_bonus_key}", True)),
+        "uses": int(st.session_state.get(f"bonus_uses_{_bonus_key}", 3)),
         "xp": int(st.session_state.get(f"bonus_xp_{_bonus_key}", 225)),
     }
 _payload = {
