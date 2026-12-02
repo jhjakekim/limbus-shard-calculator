@@ -15,7 +15,7 @@ from calculator import (
     MODULES_PER_RUN,
     XP_PER_RUN,
     required_runs_from_shards,
-    weekly_bonus_runs_from_xp,
+    weekly_bonus_summary,
     thursdays_between,
     daily_run_plan,
 )
@@ -222,7 +222,7 @@ with d2:
     end_date = st.date_input("목표 종료일", key="end_date")
 
 st.subheader("주차별 추가 보상 사용 계획")
-st.caption("주간 추가 보상은 매주 3회 사용으로 고정합니다. 주차별 1회당 XP와 모듈 6개를 반영합니다.")
+st.caption("각 주차의 추가보상 수령 방식을 직접 선택합니다. 실제 수령 횟수에 따라 모듈 6개씩 계산합니다.")
 if end_date < start_date:
     st.error("목표 종료일은 시작일보다 빠를 수 없습니다.")
     st.stop()
@@ -234,16 +234,23 @@ if not thursday_dates:
 for week_date in thursday_dates:
     with st.container():
         c1, c2 = st.columns([2, 3])
-        c1.write(f"주차 · {week_date:%Y-%m-%d} (3회 고정)")
+        c1.write(f"주차 · {week_date:%Y-%m-%d}")
         _bonus_key = week_date.isoformat()
         _saved_bonus = st.session_state.get("cloud_bonus_settings", {}).get(_bonus_key, {})
-        st.session_state.setdefault(f"bonus_xp_{_bonus_key}", int(_saved_bonus.get("xp", 225)))
-        xp = c2.selectbox("1회당 추가 XP", [225, 230, 235, 250], key=f"bonus_xp_{_bonus_key}")
-        bonus_entries.append({"사용일": week_date, "횟수": 3, "XP": int(xp)})
+        _legacy_mode = {225: "1회 몰아서", 230: "2회 분할 (2+1)", 235: "2회 분할 (1+2)", 250: "3회 각각"}.get(int(_saved_bonus.get("xp", 0)), "미수령")
+        st.session_state.setdefault(f"bonus_mode_{_bonus_key}", _saved_bonus.get("mode", _legacy_mode))
+        mode = c2.selectbox(
+            "추가보상 수령 방식",
+            ["미수령", "1회 몰아서", "2회 분할 (2+1)", "2회 분할 (1+2)", "3회 각각"],
+            key=f"bonus_mode_{_bonus_key}",
+        )
+        bonus_entries.append({"사용일": week_date, "방식": mode})
 
-bonus_xp = sum(entry["XP"] for entry in bonus_entries)
-weekly_bonus_uses = len(thursday_dates) * 3
-weekly_bonus_runs = weekly_bonus_runs_from_xp([entry["XP"] for entry in bonus_entries])
+bonus_summary = weekly_bonus_summary([entry["방식"] for entry in bonus_entries])
+extra_pass_levels = float(bonus_summary["extra_pass_levels"])
+weekly_bonus_uses = int(bonus_summary["claim_count"])
+bonus_shards_per_level = 3 if paid_pass else 0
+weekly_bonus_shards = extra_pass_levels * bonus_shards_per_level * EXPECTED_SHARDS_PER_SELECTABLE_BOX
 
 # 1~2단계: 정가 비용에서 대상 수감자 파편과 보유 선택 상자 기대값 차감
 target_cost_total = sum(row["필요 파편"] for row in target_rows)
@@ -252,17 +259,17 @@ owned_target_shards = sum(int(shards[sinner]) for sinner in target_sinners)
 owned_box_shards = int(selectable_boxes * EXPECTED_SHARDS_PER_SELECTABLE_BOX)
 shortage = max(0, target_cost_total - owned_target_shards - owned_box_shards)
 
-# 3단계: 주간 보상 획득 거던 판수에 해당하는 파편을 먼저 차감
-weekly_bonus_shards = weekly_bonus_runs * EXPECTED_SHARDS_PER_RUN
-remaining_shards_after_weekly = max(0, shortage - weekly_bonus_shards)
+# 3단계: 주간 추가 패스 레벨을 파편으로 환산해 부족분에서 차감
+remaining_shards_after_weekly = max(0.0, shortage - weekly_bonus_shards)
 
-# 4~6단계: 남은 파편에 필요한 추가 판수를 구하고 주간 보상 판수를 더함
+# 4~6단계: x/6/3으로 추가 거던 판수를 계산하고, 보상 수령에 사용한 판수를 더함
 runs_no_bonus = required_runs_from_shards(shortage)
-extra_runs_after_weekly = required_runs_from_shards(remaining_shards_after_weekly)
-total_required_runs = extra_runs_after_weekly + weekly_bonus_runs
+extra_runs_after_weekly_exact = remaining_shards_after_weekly / EXPECTED_SHARDS_PER_RUN
+total_required_runs_exact = extra_runs_after_weekly_exact + weekly_bonus_uses
+total_required_runs = int(__import__("math").ceil(total_required_runs_exact))
 
 span_days = (end_date - start_date).days + 1
-daily_plan = daily_run_plan(total_required_runs, start_date, end_date, weekly_bonus_uses)
+daily_plan = daily_run_plan(total_required_runs_exact, start_date, end_date, weekly_bonus_uses)
 daily_average = daily_plan["exact_daily_runs"]
 
 st.header("4. 계산 결과")
@@ -283,13 +290,15 @@ r5.caption(
     f"던전 {daily_plan['mirror_dungeon_modules']:,}개 "
     f"+ 주간 추가 보상 {weekly_bonus_uses}회 × 6 = {daily_plan['weekly_bonus_modules']:,}개"
 )
-r6.metric("기간 내 추가 XP", f"{bonus_xp:,} XP")
+r6.metric("추가 패스 레벨", f"{extra_pass_levels:g}레벨")
 
 st.subheader("파편 획득량 계산 내역")
 st.caption(
-    f"거던 1회당 선택 상자 9개 × 평균 2파편 = {EXPECTED_SHARDS_PER_RUN:.0f}파편. "
-    f"주간 보상 획득 거던 {weekly_bonus_runs}판에서 {weekly_bonus_shards:,.0f}파편을 먼저 차감하고, "
-    f"추가 거던 {extra_runs_after_weekly}판을 더해 총 {total_required_runs}판으로 계산합니다."
+    f"추가 패스 레벨 {extra_pass_levels:g} × 레벨당 상자 {bonus_shards_per_level}개 × "
+    f"평균 2파편 = 주간 추가보상 파편 {weekly_bonus_shards:,.0f}개. "
+    f"남은 파편 {remaining_shards_after_weekly:,.0f}개 ÷ 18 = "
+    f"추가 거던 {extra_runs_after_weekly_exact:.2f}판이며, "
+    f"보상 수령에 사용한 거던 {weekly_bonus_uses}판을 더해 하루 평균을 계산합니다."
 )
 
 with st.expander("보유 자원 확인"):
@@ -318,8 +327,7 @@ _bonus_settings = {}
 for _bonus_date in thursday_dates:
     _bonus_key = _bonus_date.isoformat()
     _bonus_settings[_bonus_key] = {
-        "uses": 3,
-        "xp": int(st.session_state.get(f"bonus_xp_{_bonus_key}", 225)),
+        "mode": st.session_state.get(f"bonus_mode_{_bonus_key}", "미수령"),
     }
 _payload = {
     "target_entries": st.session_state.target_entries,
