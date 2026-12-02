@@ -263,10 +263,10 @@ shortage = max(0, target_cost_total - owned_target_shards - owned_box_shards)
 # 3단계: 주간 추가 패스 레벨을 파편으로 환산해 부족분에서 차감
 remaining_shards_after_weekly = max(0.0, shortage - weekly_bonus_shards)
 
-# 4~6단계: x/6/3으로 추가 거던 판수를 계산하고, 보상 수령에 사용한 판수를 더함
+# 4~6단계: x/6/3으로 남은 파편에 필요한 거던 판수만 계산
+# 주간 추가보상 수령 횟수는 거던 판수에 더하지 않습니다.
 runs_no_bonus = required_runs_from_shards(shortage)
-extra_runs_after_weekly_exact = remaining_shards_after_weekly / EXPECTED_SHARDS_PER_RUN
-total_required_runs_exact = extra_runs_after_weekly_exact + weekly_bonus_uses
+total_required_runs_exact = remaining_shards_after_weekly / 18
 total_required_runs = ceil(total_required_runs_exact)
 
 span_days = (end_date - start_date).days + 1
@@ -298,8 +298,8 @@ st.caption(
     f"추가 패스 레벨 {extra_pass_levels:g} × 레벨당 상자 {bonus_shards_per_level}개 × "
     f"평균 2파편 = 주간 추가보상 파편 {weekly_bonus_shards:,.0f}개. "
     f"남은 파편 {remaining_shards_after_weekly:,.0f}개 ÷ 18 = "
-    f"추가 거던 {extra_runs_after_weekly_exact:.2f}판이며, "
-    f"보상 수령에 사용한 거던 {weekly_bonus_uses}판을 더해 하루 평균을 계산합니다."
+    f"추가로 필요한 거던은 {total_required_runs_exact:.2f}판이며, "
+    f"주간 추가보상 수령 횟수는 거던 판수에 별도로 더하지 않습니다."
 )
 
 with st.expander("보유 자원 확인"):
