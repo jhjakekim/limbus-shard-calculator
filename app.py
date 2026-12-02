@@ -41,7 +41,7 @@ with st.expander("계산 기준 및 주의사항", expanded=False):
         "- 패스 레벨 1단계당 10XP로 계산합니다.\n"
         "- 선택 자아 파편 상자는 1~3개가 동일 확률이라는 가정으로 평균 2파편을 적용합니다.\n"
         "- 일반 자아 파편 상자, 끈, 공용 파편은 정가 계산에 포함하지 않습니다.\n"
-        "- 주간 추가 보상은 입력한 날짜와 XP만 반영합니다. 해당 보상에 쓰는 모듈은 별도 규칙이 확정되지 않아 모듈 합계에서 제외합니다.\n"
+        "- 주간 추가 보상은 기간 내 매주 목요일 사용을 기본으로 하며, 각 주차의 XP를 선택할 수 있습니다. 해당 보상에 쓰는 모듈은 별도 규칙이 확정되지 않아 모듈 합계에서 제외합니다.\n"
         "- 시즌 8 레벨 1~120 보상표를 사용하며, 121레벨 이후 반복 보상 규칙을 적용합니다."
     )
 
@@ -165,9 +165,6 @@ target_sinners = sorted({row["수감자"] for row in target_rows}, key=SINNERS.i
 owned_target_shards = sum(int(shards[sinner]) for sinner in target_sinners)
 shortage_before_boxes = max(0, target_cost_total - owned_target_shards)
 shortage = max(0, shortage_before_boxes - int(selectable_boxes * EXPECTED_SHARDS_PER_SELECTABLE_BOX))
-bonus_entries = weekly_df.to_dict("records")
-bonus_xp = count_bonus_xp(bonus_entries, start_date, end_date)
-
 runs_no_bonus = required_runs(
     data, int(current_level), int(current_level_xp), owned_target_shards,
     int(selectable_boxes), target_cost_total, 0, paid_pass
