@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Boxes, Clock3, ListChecks, LogIn, Plus, Swords, Trash2 } from "lucide-react";
 type View = "home" | "calculator" | "plans";
 type Target = { id:number; name:string; sinner:string; kind:"2성 인격"|"3성 인격"|"E.G.O" };
@@ -11,7 +11,27 @@ export default function Home(){
  const [view,setView]=useState<View>("home"),[targets,setTargets]=useState<Target[]>([{id:1,name:"",sinner:"료슈",kind:"3성 인격"}]),[seq,setSeq]=useState(2);
  const [shards,setShards]=useState<Record<string,string>>(Object.fromEntries(sinners.map(s=>[s,"0"])));
  const [boxes,setBoxes]=useState("0"),[general,setGeneral]=useState("0"),[thread,setThread]=useState("0"),[common,setCommon]=useState("0"),[paid,setPaid]=useState(false);
- const [start,setStart]=useState(today()),[end,setEnd]=useState(today()),[weeks,setWeeks]=useState<Week[]>([]),[weekSeq,setWeekSeq]=useState(1);
+ const [start,setStart]=useState(today()),[end,setEnd]=useState(today()),[weeks,setWeeks]=useState<Week[]>([]);
+ useEffect(()=>{
+  if(!start||!end||end<start){setWeeks([]);return;}
+  const existing=new Map(weeks.map(w=>[w.date,w]));
+  const dates:string[]=[];
+  const [sy,sm,sd]=start.split("-").map(Number);
+  const [ey,em,ed]=end.split("-").map(Number);
+  const cursor=new Date(sy,sm-1,sd);
+  const last=new Date(ey,em-1,ed);
+  while(cursor<=last){
+   if(cursor.getDay()===4){
+    const y=cursor.getFullYear(),m=String(cursor.getMonth()+1).padStart(2,"0"),d=String(cursor.getDate()).padStart(2,"0");
+    dates.push(`${y}-${m}-${d}`);
+   }
+   cursor.setDate(cursor.getDate()+1);
+  }
+  setWeeks(dates.map((date,index)=>{
+   const previous=existing.get(date);
+   return previous?{...previous}:{id:Date.parse(date),date,mode:"3회 각각"};
+  }));
+ },[start,end]);
  const [result,setResult]=useState<any>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
  const [planName,setPlanName]=useState(""),[plans,setPlans]=useState<string[]>([]);
  const total=useMemo(()=>targets.reduce((n,t)=>n+(t.kind==="2성 인격"?150:400),0),[targets]);
@@ -34,7 +54,7 @@ export default function Home(){
     <button className="outline-action" onClick={()=>{setTargets(a=>[...a,{id:seq,name:"",sinner:"료슈",kind:"3성 인격"}]);setSeq(n=>n+1)}}><Plus size={15}/> 목표 추가</button><div className="hint-box">2성 150파편, 3성 인격/E.G.O 400파편 기준</div>
    </section>
    <section className="panel"><div className="panel-title"><span className="section-number">02</span><div><h2>보유 자원</h2><p>목표 수감자의 파편과 선택 상자만 정가에 반영돼.</p></div></div><div className="input-grid">{sinners.map(s=><label key={s}>{s} 파편<input type="number" min="0" value={shards[s]} onChange={e=>setShards(a=>({...a,[s]:e.target.value}))}/></label>)}</div><div className="input-grid"><label>선택 상자<input type="number" min="0" value={boxes} onChange={e=>setBoxes(e.target.value)}/></label><label>일반 상자<input type="number" min="0" value={general} onChange={e=>setGeneral(e.target.value)}/></label><label>끈<input type="number" min="0" value={thread} onChange={e=>setThread(e.target.value)}/></label><label>공용 파편<input type="number" min="0" value={common} onChange={e=>setCommon(e.target.value)}/></label></div><div className="hint-box">일반 상자·끈·공용 파편은 별도 기록만 하고 정가 계산에서는 제외해.</div></section>
-   <section className="panel wide-panel"><div className="panel-title"><span className="section-number">03</span><div><h2>기간 및 주간 추가 보상</h2><p>주차별로 수령 날짜와 방식을 직접 설정해.</p></div></div><div className="input-grid"><label>시작일<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>종료일<input type="date" min={start} value={end} onChange={e=>setEnd(e.target.value)}/></label></div><div className="segmented"><button className={!paid?"selected":""} onClick={()=>setPaid(false)}>무료 패스</button><button className={paid?"selected":""} onClick={()=>setPaid(true)}>유료 패스</button></div><div className="weekly-header"><b>주간 추가 보상</b><button className="outline-action" onClick={()=>{setWeeks(a=>[...a,{id:weekSeq,date:start,mode:"3회 각각"}]);setWeekSeq(n=>n+1)}}><Plus size={15}/> 주차 추가</button></div>{weeks.map((w,i)=><div className="weekly-row" key={w.id}><b>W{i+1}</b><label>날짜<input type="date" min={start} max={end} value={w.date} onChange={e=>setWeeks(a=>a.map(x=>x.id===w.id?{...x,date:e.target.value}:x))}/></label><label>방식<select value={w.mode} onChange={e=>setWeeks(a=>a.map(x=>x.id===w.id?{...x,mode:e.target.value}:x))}>{modes.map(m=><option key={m}>{m}</option>)}</select></label><button className="remove-button" onClick={()=>setWeeks(a=>a.filter(x=>x.id!==w.id))}><Trash2 size={14}/></button></div>)}</section>
+   <section className="panel wide-panel"><div className="panel-title"><span className="section-number">03</span><div><h2>기간 및 주간 추가 보상</h2><p>주차별로 수령 날짜와 방식을 직접 설정해.</p></div></div><div className="input-grid"><label>시작일<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>종료일<input type="date" min={start} value={end} onChange={e=>setEnd(e.target.value)}/></label></div><div className="segmented"><button className={!paid?"selected":""} onClick={()=>setPaid(false)}>무료 패스</button><button className={paid?"selected":""} onClick={()=>setPaid(true)}>유료 패스</button></div><div className="weekly-header"><b>주간 추가 보상</b><span className="muted-note">기간 내 목요일 자동 등록 · 기본값: 3회 각각</span></div>{weeks.map((w,i)=><div className="weekly-row" key={w.id}><b>W{i+1}</b><label>날짜<input type="date" min={start} max={end} value={w.date} onChange={e=>setWeeks(a=>a.map(x=>x.id===w.id?{...x,date:e.target.value}:x))}/></label><label>방식<select value={w.mode} onChange={e=>setWeeks(a=>a.map(x=>x.id===w.id?{...x,mode:e.target.value}:x))}>{modes.map(m=><option key={m}>{m}</option>)}</select></label><button className="remove-button" onClick={()=>setWeeks(a=>a.filter(x=>x.id!==w.id))}><Trash2 size={14}/></button></div>)}</section>
    <section className="panel wide-panel"><div className="calculate-bar"><div><h2>계산 결과</h2><p>목표 총 비용: {total.toLocaleString()} 파편</p></div><button className="solid-action" disabled={busy} onClick={calculate}>{busy?"계산 중...":"계산하기"} <ArrowRight size={16}/></button></div>{error&&<p className="error-message">{error} · API 서버가 실행 중인지 확인해줘.</p>}{result&&<><div className="result-grid">{[["정가 부족 파편",result.shard_shortage],["주간 보상 제외 판수",result.runs_without_weekly_bonus+"판"],["주간 보상 포함 판수",result.total_runs_with_weekly_bonus+"판"],["하루 필요 판수",result.daily_runs+"판 ("+result.exact_daily_runs.toFixed(2)+")"],["거던 모듈",result.dungeon_modules],["주간 보상 모듈",result.weekly_bonus_modules]].map(([k,v])=><div className="result-tile" key={String(k)}><small>{k}</small><strong>{typeof v === "number" ? v.toLocaleString() : v}</strong></div>)}</div><div className="result-total"><span>총 모듈 소모량</span><strong>{result.total_modules.toLocaleString()}</strong></div><p className="muted-note">하루 판수는 올림한 정수이며 괄호 안은 소수 계산값. 모듈은 (하루 정수 판수 × 기간 일수 × 5) + 주간 추가 보상 수령 횟수.</p></>}</section>
    <section className="panel wide-panel save-panel"><div><h2>플랜 임시 저장</h2><p>계산 계획 이름을 목록에 추가합니다.</p></div><div className="save-controls"><input value={planName} onChange={e=>setPlanName(e.target.value)} placeholder="플랜 이름"/><button className="solid-action" onClick={()=>{if(planName.trim()){setPlans(a=>[...a,planName.trim()]);setPlanName("");setView("plans")}}}>저장</button></div></section>
   </div></section>}
