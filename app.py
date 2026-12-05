@@ -122,7 +122,7 @@ with st.expander("계산 기준 및 주의사항", expanded=False):
         "- 패스 레벨 1단계당 10XP로 계산합니다.\n"
         "- 선택 자아 파편 상자는 1~3개가 동일 확률이라는 가정으로 평균 2파편을 적용합니다.\n"
         "- 일반 자아 파편 상자, 끈, 공용 파편은 정가 계산에 포함하지 않습니다.\n"
-        "- 주간 추가 보상은 사용 1회당 모듈 6개를 소모하며, 사용 횟수만큼 모듈 합계에 포함합니다.\n"
+        "- 주간 추가 보상은 사용 1회당 모듈 1개를 소모하며, 사용 횟수만큼 모듈 합계에 포함합니다.\n"
         "- 시즌 8 레벨 1~120 보상표를 사용하며, 121레벨 이후 반복 보상 규칙을 적용합니다."
     )
 
@@ -223,7 +223,7 @@ with d2:
     end_date = st.date_input("목표 종료일", key="end_date")
 
 st.subheader("주차별 추가 보상 사용 계획")
-st.caption("각 주차의 추가보상 수령 방식을 직접 선택합니다. 실제 수령 횟수에 따라 모듈 6개씩 계산합니다.")
+st.caption("각 주차의 추가보상 수령 방식을 직접 선택합니다. 실제 수령 횟수에 따라 모듈 1개씩 계산합니다.")
 if end_date < start_date:
     st.error("목표 종료일은 시작일보다 빠를 수 없습니다.")
     st.stop()
@@ -289,7 +289,7 @@ r4.caption(f"소수 계산값: ({daily_average:.2f}판/일)")
 r5.metric("총 모듈 소모량", f"{daily_plan['modules']:,}개")
 r5.caption(
     f"던전 {daily_plan['mirror_dungeon_modules']:,}개 "
-    f"+ 주간 추가 보상 {weekly_bonus_uses}회 × 6 = {daily_plan['weekly_bonus_modules']:,}개"
+    f"+ 주간 추가 보상 {weekly_bonus_uses}회 × 1 = {daily_plan['weekly_bonus_modules']:,}개"
 )
 r6.metric("추가 패스 레벨", f"{extra_pass_levels:g}레벨")
 
