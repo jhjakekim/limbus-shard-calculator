@@ -14,7 +14,6 @@ export default function Home(){
  const [start,setStart]=useState(today()),[end,setEnd]=useState(today()),[weeks,setWeeks]=useState<Week[]>([]);
  useEffect(()=>{
   if(!start||!end||end<start){setWeeks([]);return;}
-  const existing=new Map(weeks.map(w=>[w.date,w]));
   const dates:string[]=[];
   const [sy,sm,sd]=start.split("-").map(Number);
   const [ey,em,ed]=end.split("-").map(Number);
@@ -27,10 +26,13 @@ export default function Home(){
    }
    cursor.setDate(cursor.getDate()+1);
   }
-  setWeeks(dates.map((date,index)=>{
-   const previous=existing.get(date);
-   return previous?{...previous}:{id:Date.parse(date),date,mode:"3회 각각"};
-  }));
+  setWeeks(current=>{
+   const existing=new Map(current.map(w=>[w.date,w]));
+   return dates.map(date=>{
+    const previous=existing.get(date);
+    return previous?{...previous}:{id:Date.parse(date),date,mode:"3회 각각"};
+   });
+  });
  },[start,end]);
  const [result,setResult]=useState<any>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
  const [planName,setPlanName]=useState(""),[plans,setPlans]=useState<string[]>([]);
