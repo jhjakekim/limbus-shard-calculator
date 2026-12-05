@@ -12,7 +12,7 @@ const today=()=>new Date().toLocaleDateString("en-CA");
 export default function Home(){
  const [view,setView]=useState<View>("home"),[planType,setPlanType]=useState<PlanType>("purchase"),[targets,setTargets]=useState<Target[]>([{id:1,name:"",sinner:"료슈",kind:"3성 인격",syncLevel:1}]),[seq,setSeq]=useState(2);
  const [shards,setShards]=useState<Record<string,string>>(Object.fromEntries(sinners.map(s=>[s,"0"])));
- const [boxes,setBoxes]=useState("0"),[general,setGeneral]=useState("0"),[thread,setThread]=useState("0"),[common,setCommon]=useState("0"),[paid,setPaid]=useState(false),[passLevel,setPassLevel]=useState("120");
+ const [boxes,setBoxes]=useState("0"),[general,setGeneral]=useState("0"),[thread,setThread]=useState("0"),[common,setCommon]=useState("0"),[paid,setPaid]=useState(false),[passLevel,setPassLevel]=useState("0");
  const [start,setStart]=useState(today()),[end,setEnd]=useState(today()),[weeks,setWeeks]=useState<Week[]>([]);
  useEffect(()=>{
   if(!start||!end||end<start){setWeeks([]);return;}
