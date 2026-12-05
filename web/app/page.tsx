@@ -1,93 +1,44 @@
 "use client";
-
-import { useState } from "react";
-import { ArrowRight, BookOpen, Boxes, ChevronDown, CircleHelp, Clock3, Layers3, ListChecks, LogIn, Plus, Settings2, Sparkles, Swords } from "lucide-react";
-
+import { useMemo, useState } from "react";
+import { ArrowRight, Boxes, Clock3, ListChecks, LogIn, Plus, Swords, Trash2 } from "lucide-react";
 type View = "home" | "calculator" | "plans";
-type CalcKind = "정가만" | "4동기화까지" | "정가 + 4동기화";
-
-const sinners = ["이상","파우스트","돈키호테","료슈","뫼르소","홍루","히스클리프","이스마엘","로쟈","싱클레어","오티스","그레고르"];
-
-export default function Home() {
-  const [view, setView] = useState<View>("home");
-  const [kind, setKind] = useState<CalcKind>("정가만");
-  const [target, setTarget] = useState("");
-  const [sinner, setSinner] = useState("료슈");
-  const [syncMode, setSyncMode] = useState<"4동기화"|"5동기화">("4동기화");
-  const [thread, setThread] = useState("0");
-  const [common, setCommon] = useState("0");
-  const [generalBoxes, setGeneralBoxes] = useState("0");
-  const [dungeonLevel, setDungeonLevel] = useState("3");
-  const [dailyBonus, setDailyBonus] = useState("0");
-  const [planName, setPlanName] = useState("");
-  const [plans, setPlans] = useState<string[]>([]);
-  const [showDungeon, setShowDungeon] = useState(false);
-
-  const begin = (choice: CalcKind) => { setKind(choice); setView("calculator"); };
-
-  return (
-    <main className="shell">
-      <header className="topbar">
-        <button className="brand" onClick={() => setView("home")} aria-label="메인으로">
-          <span className="brand-mark">L</span><span><b>LIMBUS</b><small>RESOURCE PLANNER</small></span>
-        </button>
-        <nav><button className={view === "home" ? "nav-active" : ""} onClick={() => setView("home")}>홈</button><button className={view === "plans" ? "nav-active" : ""} onClick={() => setView("plans")}>내 플랜</button></nav>
-        <button className="login-button" title="로그인 연동은 후속 단계에서 연결됩니다"><LogIn size={16}/> 로그인 준비 중</button>
-      </header>
-
-      {view === "home" && <section className="hero-wrap">
-        <div className="eyebrow"><span className="pulse"/> MIRROR DUNGEON TOOLKIT</div>
-        <h1>필요한 자원을 계산하고,<br/><em>목표에 도달하는 경로를 계획하세요.</em></h1>
-        <p className="hero-copy">정가부터 동기화까지. 거울 던전과 끈 던전 계획을 한곳에서 관리합니다.</p>
-        <div className="home-grid">
-          <article className="feature-card primary-card">
-            <div className="card-icon"><Swords size={22}/></div><div className="card-kicker">CALCULATOR</div><h2>계산기</h2><p>목표에 맞는 계산 방식을 선택해 자원과 필요 판수를 확인합니다.</p>
-            <div className="choice-list">
-              {(["정가만","4동기화까지","정가 + 4동기화"] as CalcKind[]).map((choice, i) => <button key={choice} className="choice-row" onClick={() => begin(choice)}><span className="choice-index">0{i+1}</span><b>{choice}</b><ArrowRight size={17}/></button>)}
-            </div>
-          </article>
-          <article className="feature-card plans-card">
-            <div className="card-icon"><ListChecks size={22}/></div><div className="card-kicker">SAVED PLANS</div><h2>내 플랜</h2><p>만들어 둔 계산 계획을 모아보고 이어서 관리합니다.</p>
-            <div className="plan-preview"><div className="preview-line"><span className="preview-dot"/><span>저장된 플랜</span><b>{plans.length}</b></div><div className="preview-line"><span className="preview-dot muted"/><span>계정 동기화</span><small>연결 예정</small></div></div>
-            <button className="outline-action" onClick={() => setView("plans")}>플랜 목록 보기 <ArrowRight size={16}/></button>
-          </article>
-        </div>
-        <div className="home-foot"><span><Boxes size={15}/> 자원 통합 관리</span><span><Clock3 size={15}/> 기간별 계획</span><span><Sparkles size={15}/> 동기화 계산 확장</span></div>
-      </section>}
-
-      {view === "calculator" && <section className="content-wrap">
-        <button className="back-link" onClick={() => setView("home")}>← 메인으로</button>
-        <div className="page-heading"><div><div className="eyebrow">CALCULATOR / {kind.toUpperCase()}</div><h1>{kind}</h1><p>계산에 사용할 목표와 보유 자원을 설정하세요.</p></div><span className="step-pill">설정 단계</span></div>
-        <div className="workspace">
-          <section className="panel">
-            <div className="panel-title"><span className="section-number">01</span><div><h2>목표 설정</h2><p>계산할 목표를 지정합니다.</p></div></div>
-            <label>목표 이름<input value={target} onChange={e=>setTarget(e.target.value)} placeholder="예: 료슈 성냥불"/></label>
-            {kind !== "정가만" && <><label>대상 수감자<select value={sinner} onChange={e=>setSinner(e.target.value)}>{sinners.map(s=><option key={s}>{s}</option>)}</select></label><div className="segmented"><button className={syncMode==="4동기화"?"selected":""} onClick={()=>setSyncMode("4동기화")}>4동기화</button><button className={syncMode==="5동기화"?"selected":""} onClick={()=>setSyncMode("5동기화")}>5동기화</button></div></>}
-            {kind !== "4동기화까지" && <div className="hint-box"><CircleHelp size={16}/> 정가 목표 선택 UI는 기존 계산기 이식 단계에서 연결됩니다.</div>}
-          </section>
-          <section className="panel">
-            <div className="panel-title"><span className="section-number">02</span><div><h2>보유 자원</h2><p>기존 계산기 데이터 구조와 연결할 입력 영역입니다.</p></div></div>
-            <div className="input-grid"><label>끈 보유량<input type="number" min="0" value={thread} onChange={e=>setThread(e.target.value)}/></label><label>공용 파편<input type="number" min="0" value={common} onChange={e=>setCommon(e.target.value)}/></label><label>일반 파편 상자<input type="number" min="0" value={generalBoxes} onChange={e=>setGeneralBoxes(e.target.value)}/></label></div>
-            <div className="hint-box"><BookOpen size={16}/> 수감자별 파편 및 선택 상자 입력은 기존 정가 계산기 이식 시 동일한 데이터 항목으로 연결합니다.</div>
-          </section>
-          {kind !== "정가만" && <section className="panel wide-panel">
-            <div className="panel-title"><span className="section-number">03</span><div><h2>끈 던전 계획</h2><p>던전 보상 계산은 추후 연결하며, 설정 UI부터 준비합니다.</p></div><span className="coming">기능 준비 중</span></div>
-            <button className="accordion-trigger" onClick={()=>setShowDungeon(!showDungeon)}><span>끈 던전 설정</span><ChevronDown className={showDungeon?"rotate":""} size={18}/></button>
-            {showDungeon && <div className="dungeon-settings"><label>던전 단계<select value={dungeonLevel} onChange={e=>setDungeonLevel(e.target.value)}>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n}단계</option>)}</select></label><label>일일 추가 보상 사용 횟수<select value={dailyBonus} onChange={e=>setDailyBonus(e.target.value)}>{[0,1,2,3].map(n=><option value={n} key={n}>{n}회</option>)}</select></label><p className="muted-note">하루 최대 3회 · 스킵 방식 · 실제 보상량은 규칙 확정 후 계산에 반영됩니다.</p></div>}
-          </section>}
-          <section className="panel wide-panel save-panel">
-            <div><h2>플랜 저장</h2><p>현재 입력 상태를 임시 목록에 추가합니다. 계정 연동은 후속 단계입니다.</p></div>
-            <div className="save-controls"><input value={planName} onChange={e=>setPlanName(e.target.value)} placeholder="플랜 이름"/><button className="solid-action" onClick={()=>{if(planName.trim()){setPlans(p=>[...p,planName.trim()]);setPlanName("");setView("plans");}}}><Plus size={16}/> 저장</button></div>
-          </section>
-        </div>
-      </section>}
-
-      {view === "plans" && <section className="content-wrap">
-        <button className="back-link" onClick={() => setView("home")}>← 메인으로</button>
-        <div className="page-heading"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>내 플랜</h1><p>저장한 계산 계획을 확인합니다.</p></div><span className="step-pill">{plans.length} PLANS</span></div>
-        <div className="panel plans-list">{plans.length===0?<div className="empty-state"><div className="empty-icon"><Layers3 size={24}/></div><h2>아직 저장된 플랜이 없습니다.</h2><p>계산기를 열어 첫 번째 목표를 등록해 보세요.</p><button className="solid-action" onClick={()=>setView("home")}>계산기 선택 <ArrowRight size={16}/></button></div>:plans.map((p,i)=><div className="saved-plan" key={i}><span className="saved-plan-icon"><ListChecks size={18}/></span><div><b>{p}</b><small>임시 저장 · 이 브라우저 세션</small></div><button className="remove-button" onClick={()=>setPlans(items=>items.filter((_,idx)=>idx!==i))}>삭제</button></div>)}</div>
-      </section>}
-      <footer><span> LIMBUS RESOURCE PLANNER</span><span>새 웹사이트 개발 중 · 기존 계산기는 유지됩니다</span></footer>
-    </main>
-  );
+type Target = { id:number; name:string; sinner:string; kind:"2성 인격"|"3성 인격"|"E.G.O" };
+type Week = { id:number; date:string; mode:string };
+const sinners=["이상","파우스트","돈키호테","료슈","뫼르소","홍루","히스클리프","이스마엘","로쟈","싱클레어","오티스","그레고르"];
+const modes=["미수령","1회 몰아서","2회 분할 (2+1)","2회 분할 (1+2)","3회 각각"];
+const today=()=>new Date().toLocaleDateString("en-CA");
+export default function Home(){
+ const [view,setView]=useState<View>("home"),[targets,setTargets]=useState<Target[]>([{id:1,name:"",sinner:"료슈",kind:"3성 인격"}]),[seq,setSeq]=useState(2);
+ const [shards,setShards]=useState<Record<string,string>>(Object.fromEntries(sinners.map(s=>[s,"0"])));
+ const [boxes,setBoxes]=useState("0"),[general,setGeneral]=useState("0"),[thread,setThread]=useState("0"),[common,setCommon]=useState("0"),[paid,setPaid]=useState(false);
+ const [start,setStart]=useState(today()),[end,setEnd]=useState(today()),[weeks,setWeeks]=useState<Week[]>([]),[weekSeq,setWeekSeq]=useState(1);
+ const [result,setResult]=useState<any>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+ const [planName,setPlanName]=useState(""),[plans,setPlans]=useState<string[]>([]);
+ const total=useMemo(()=>targets.reduce((n,t)=>n+(t.kind==="2성 인격"?150:400),0),[targets]);
+ async function calculate(){
+  setBusy(true);setError("");setResult(null);
+  try{
+   const res=await fetch((process.env.NEXT_PUBLIC_API_URL||"http://localhost:8000")+"/calculate/shard-purchase",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    targets:targets.map(({name,sinner,kind})=>({name,sinner,kind})),sinner_shards:Object.fromEntries(Object.entries(shards).map(([k,v])=>[k,Math.max(0,Number(v)||0)])),
+    selectable_boxes:Number(boxes)||0,general_boxes:Number(general)||0,thread:Number(thread)||0,common_shards:Number(common)||0,paid_pass:paid,start_date:start,end_date:end,weekly_bonus:weeks.map(({date,mode})=>({date,mode}))
+   })});
+   const data=await res.json();if(!res.ok)throw new Error(data.detail||"계산 요청 실패");setResult(data);
+  }catch(e){setError(e instanceof Error?e.message:"API 연결 실패");}finally{setBusy(false);}
+ }
+ return <main className="shell">
+  <header className="topbar"><button className="brand" onClick={()=>setView("home")}><span className="brand-mark">L</span><span><b>LIMBUS</b><small>RESOURCE PLANNER</small></span></button><nav><button onClick={()=>setView("home")}>홈</button><button onClick={()=>setView("plans")}>내 플랜</button></nav><button className="login-button"><LogIn size={16}/> 로그인 준비 중</button></header>
+  {view==="home"&&<section className="hero-wrap"><div className="eyebrow">MIRROR DUNGEON TOOLKIT</div><h1>필요한 자원을 계산하고,<br/><em>목표에 도달하는 경로를 계획하세요.</em></h1><p className="hero-copy">정가부터 동기화까지. 거울 던전 계획을 한곳에서 관리합니다.</p><div className="home-grid"><article className="feature-card"><div className="card-icon"><Swords/></div><div className="card-kicker">CALCULATOR</div><h2>정가 계산기</h2><p>목표 인격/E.G.O와 보유 자원을 입력해 필요 판수를 계산합니다.</p><button className="solid-action" onClick={()=>setView("calculator")}>계산기 열기 <ArrowRight size={16}/></button></article><article className="feature-card"><div className="card-icon"><ListChecks/></div><div className="card-kicker">SAVED PLANS</div><h2>내 플랜</h2><p>저장한 계산 계획 {plans.length}개</p><button className="outline-action" onClick={()=>setView("plans")}>플랜 목록 보기</button></article></div><div className="home-foot"><span><Boxes size={15}/> 자원 통합 관리</span><span><Clock3 size={15}/> 기간별 계획</span></div></section>}
+  {view==="calculator"&&<section className="content-wrap"><button className="back-link" onClick={()=>setView("home")}>← 메인으로</button><div className="page-heading"><div><div className="eyebrow">CALCULATOR / SHARD PURCHASE</div><h1>정가 계산기</h1><p>정가 목표와 현재 보유 자원을 입력해.</p></div><span className="step-pill">BETA</span></div><div className="workspace">
+   <section className="panel"><div className="panel-title"><span className="section-number">01</span><div><h2>정가 목표</h2><p>목표를 여러 개 등록할 수 있어.</p></div></div>
+    {targets.map((t,i)=><div key={t.id}><b>목표 {i+1}</b><label>이름<input value={t.name} placeholder="예: 료슈 성냥불" onChange={e=>setTargets(a=>a.map(x=>x.id===t.id?{...x,name:e.target.value}:x))}/></label><div className="input-grid"><label>수감자<select value={t.sinner} onChange={e=>setTargets(a=>a.map(x=>x.id===t.id?{...x,sinner:e.target.value}:x))}>{sinners.map(s=><option key={s}>{s}</option>)}</select></label><label>종류<select value={t.kind} onChange={e=>setTargets(a=>a.map(x=>x.id===t.id?{...x,kind:e.target.value as Target["kind"]}:x))}><option>2성 인격</option><option>3성 인격</option><option>E.G.O</option></select></label></div>{targets.length>1&&<button className="remove-button" onClick={()=>setTargets(a=>a.filter(x=>x.id!==t.id))}>목표 삭제</button>}</div>)}
+    <button className="outline-action" onClick={()=>{setTargets(a=>[...a,{id:seq,name:"",sinner:"료슈",kind:"3성 인격"}]);setSeq(n=>n+1)}}><Plus size={15}/> 목표 추가</button><div className="hint-box">2성 150파편, 3성 인격/E.G.O 400파편 기준</div>
+   </section>
+   <section className="panel"><div className="panel-title"><span className="section-number">02</span><div><h2>보유 자원</h2><p>목표 수감자의 파편과 선택 상자만 정가에 반영돼.</p></div></div><div className="input-grid">{sinners.map(s=><label key={s}>{s} 파편<input type="number" min="0" value={shards[s]} onChange={e=>setShards(a=>({...a,[s]:e.target.value}))}/></label>)}</div><div className="input-grid"><label>선택 상자<input type="number" min="0" value={boxes} onChange={e=>setBoxes(e.target.value)}/></label><label>일반 상자<input type="number" min="0" value={general} onChange={e=>setGeneral(e.target.value)}/></label><label>끈<input type="number" min="0" value={thread} onChange={e=>setThread(e.target.value)}/></label><label>공용 파편<input type="number" min="0" value={common} onChange={e=>setCommon(e.target.value)}/></label></div><div className="hint-box">일반 상자·끈·공용 파편은 별도 기록만 하고 정가 계산에서는 제외해.</div></section>
+   <section className="panel wide-panel"><div className="panel-title"><span className="section-number">03</span><div><h2>기간 및 주간 추가 보상</h2><p>주차별로 수령 날짜와 방식을 직접 설정해.</p></div></div><div className="input-grid"><label>시작일<input type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>종료일<input type="date" min={start} value={end} onChange={e=>setEnd(e.target.value)}/></label></div><div className="segmented"><button className={!paid?"selected":""} onClick={()=>setPaid(false)}>무료 패스</button><button className={paid?"selected":""} onClick={()=>setPaid(true)}>유료 패스</button></div><div className="weekly-header"><b>주간 추가 보상</b><button className="outline-action" onClick={()=>{setWeeks(a=>[...a,{id:weekSeq,date:start,mode:"3회 각각"}]);setWeekSeq(n=>n+1)}}><Plus size={15}/> 주차 추가</button></div>{weeks.map((w,i)=><div className="weekly-row" key={w.id}><b>W{i+1}</b><label>날짜<input type="date" min={start} max={end} value={w.date} onChange={e=>setWeeks(a=>a.map(x=>x.id===w.id?{...x,date:e.target.value}:x))}/></label><label>방식<select value={w.mode} onChange={e=>setWeeks(a=>a.map(x=>x.id===w.id?{...x,mode:e.target.value}:x))}>{modes.map(m=><option key={m}>{m}</option>)}</select></label><button className="remove-button" onClick={()=>setWeeks(a=>a.filter(x=>x.id!==w.id))}><Trash2 size={14}/></button></div>)}</section>
+   <section className="panel wide-panel"><div className="calculate-bar"><div><h2>계산 결과</h2><p>목표 총 비용: {total.toLocaleString()} 파편</p></div><button className="solid-action" disabled={busy} onClick={calculate}>{busy?"계산 중...":"계산하기"} <ArrowRight size={16}/></button></div>{error&&<p className="error-message">{error} · API 서버가 실행 중인지 확인해줘.</p>}{result&&<><div className="result-grid">{[["정가 부족 파편",result.shard_shortage],["주간 보상 제외 판수",result.runs_without_weekly_bonus+"판"],["주간 보상 포함 판수",result.total_runs_with_weekly_bonus+"판"],["하루 필요 판수",result.daily_runs+"판 ("+result.exact_daily_runs.toFixed(2)+")"],["거던 모듈",result.dungeon_modules],["주간 보상 모듈",result.weekly_bonus_modules]].map(([k,v])=><div className="result-tile" key={String(k)}><small>{k}</small><strong>{Number.isFinite(v)?Number(v).toLocaleString():v}</strong></div>)}</div><div className="result-total"><span>총 모듈 소모량</span><strong>{result.total_modules.toLocaleString()}</strong></div><p className="muted-note">하루 판수는 올림한 정수이며 괄호 안은 소수 계산값. 모듈은 (하루 정수 판수 × 기간 일수 × 5) + 주간 추가 보상 수령 횟수.</p></>}</section>
+   <section className="panel wide-panel save-panel"><div><h2>플랜 임시 저장</h2><p>계산 계획 이름을 목록에 추가합니다.</p></div><div className="save-controls"><input value={planName} onChange={e=>setPlanName(e.target.value)} placeholder="플랜 이름"/><button className="solid-action" onClick={()=>{if(planName.trim()){setPlans(a=>[...a,planName.trim()]);setPlanName("");setView("plans")}}}>저장</button></div></section>
+  </div></section>}
+  {view==="plans"&&<section className="content-wrap"><button className="back-link" onClick={()=>setView("home")}>← 메인으로</button><div className="page-heading"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>내 플랜</h1><p>현재 세션에 저장된 이름 목록이야.</p></div></div><div className="panel plans-list">{plans.length===0?<div className="empty-state"><h2>저장된 플랜이 없어.</h2><button className="solid-action" onClick={()=>setView("calculator")}>계산기 열기</button></div>:plans.map((p,i)=><div className="saved-plan" key={i}><div><b>{p}</b><small>임시 저장 · 브라우저 세션</small></div><button className="remove-button" onClick={()=>setPlans(a=>a.filter((_,j)=>i!==j))}>삭제</button></div>)}</div></section>}
+  <footer><span>LIMBUS RESOURCE PLANNER</span><span>신규 웹사이트 개발 중 · 기존 계산기는 유지됩니다</span></footer>
+ </main>;
 }
