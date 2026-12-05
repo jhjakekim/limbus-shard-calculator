@@ -152,8 +152,11 @@ def calculate_shard_purchase(payload: ShardPurchaseRequest):
     weekly_bonus_shards = extra_pass_levels * shards_per_pass_level * SHARDS_PER_SELECTABLE_BOX
     remaining_shards = max(0.0, shortage - weekly_bonus_shards)
 
-    runs_without_weekly = ceil(shortage / SHARDS_PER_RUN) if shortage else 0
-    exact_runs_with_weekly = remaining_shards / SHARDS_PER_RUN
+    selectable_boxes_per_level = 3 if payload.paid_pass else 1
+    selectable_boxes_per_run = selectable_boxes_per_level * 3  # 30 XP per run = 3 pass levels
+    shards_per_run = selectable_boxes_per_run * SHARDS_PER_SELECTABLE_BOX
+    runs_without_weekly = ceil(shortage / shards_per_run) if shortage else 0
+    exact_runs_with_weekly = remaining_shards / shards_per_run
     total_runs = ceil(exact_runs_with_weekly) if exact_runs_with_weekly else 0
 
     days = (payload.end_date - payload.start_date).days + 1
@@ -180,7 +183,7 @@ def calculate_shard_purchase(payload: ShardPurchaseRequest):
         "shard_shortage": shortage,
         "runs_without_weekly_bonus": runs_without_weekly,
         "weekly_extra_pass_levels": extra_pass_levels,
-        "weekly_bonus_shards": weekly_bonus_shards,
+        "weekly_bonus_shards": weekly_bonus_shards,\n        "selectable_boxes_per_run": selectable_boxes_per_run,\n        "expected_shards_per_run": shards_per_run,
         "remaining_shards_after_weekly": remaining_shards,
         "exact_runs_with_weekly_bonus": exact_runs_with_weekly,
         "total_runs_with_weekly_bonus": total_runs,
@@ -199,7 +202,7 @@ def calculate_shard_purchase(payload: ShardPurchaseRequest):
         },
         "assumptions": {
             "selectable_box_expected_shards": SHARDS_PER_SELECTABLE_BOX,
-            "expected_shards_per_mirror_dungeon_run": SHARDS_PER_RUN,
+            "selectable_boxes_per_pass_level": selectable_boxes_per_level,\n            "selectable_boxes_per_mirror_dungeon_run": selectable_boxes_per_run,\n            "expected_shards_per_mirror_dungeon_run": shards_per_run,
             "modules_per_mirror_dungeon_run": MODULES_PER_RUN,
             "weekly_bonus_claims_add_modules_not_dungeon_runs": True,
         },
