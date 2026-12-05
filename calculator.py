@@ -132,7 +132,7 @@ def daily_run_plan(
     end: date,
     weekly_bonus_uses: int = 0,
 ) -> dict[str, int | float]:
-    """Round average daily runs up; include 6 modules for each weekly bonus use."""
+    """Round average daily runs up; include 1 module for each weekly bonus use."""
     if end < start:
         raise ValueError("종료일은 시작일보다 빠를 수 없습니다.")
     days = (end - start).days + 1
@@ -145,8 +145,8 @@ def daily_run_plan(
         "daily_runs": daily_runs,
         "planned_total_runs": planned_total_runs,
         "mirror_dungeon_modules": planned_total_runs * MODULES_PER_RUN,
-        "weekly_bonus_modules": weekly_bonus_uses * 6,
-        "modules": planned_total_runs * MODULES_PER_RUN + weekly_bonus_uses * 6,
+        "weekly_bonus_modules": weekly_bonus_uses * 1,
+        "modules": planned_total_runs * MODULES_PER_RUN + weekly_bonus_uses * 1,
     }
 
 
