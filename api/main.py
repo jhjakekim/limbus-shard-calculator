@@ -37,6 +37,21 @@ SHARDS_PER_SELECTABLE_BOX = 2
 SHARDS_PER_RUN = 18
 MODULES_PER_RUN = 5
 
+# Cumulative selectable shard boxes from the Season 8 level 1-120 reward table.
+# Paid pass owners receive both the free and paid reward tracks.
+FREE_TRACK_BOXES_BY_LEVEL = [0,0,0,0,0,0,0,10,10,10,10,10,10,10,10,10,10,20,20,20,20,20,20,20,20,20,20,30,30,30,30,30,30,30,30,30,30,40,40,40,40,40,40,40,40,40,40,50,50,50,50,50,50,50,50,50,50,60,60,60,70,70,80,80,80,80,90,90,100,100,110,110,120,120,120,120,130,130,140,140,155,155,170,170,170,170,185,185,200,200,215,215,230,230,230,230,245,245,260,260,275,275,290,290,290,290,305,305,320,320,335,335,350,350,350,350,365,365,380,380]
+PAID_TRACK_BOXES_BY_LEVEL = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,10,10,15,15,20,25,25,25,30,30,35,40,40,40,45,45,45,50,55,60,65,65,70,75,80,80,80,80,80,85,90,90,95,95,100,105,105,105,120,120,130,140,150,150,160,160,170,180,190,190,200,200,200,210,220,220,220]
+
+def pass_selectable_boxes(pass_level: int, paid_pass: bool) -> int:
+    level = max(0, pass_level)
+    capped = min(level, 120)
+    boxes = FREE_TRACK_BOXES_BY_LEVEL[capped - 1] if capped else 0
+    if paid_pass and capped:
+        boxes += PAID_TRACK_BOXES_BY_LEVEL[capped - 1]
+    if level > 120:
+        boxes += (level - 120) * (3 if paid_pass else 1)
+    return boxes
+
 
 class EgoChainRequest(BaseModel):
     target_sinner_shards: int = Field(default=0, ge=0)
